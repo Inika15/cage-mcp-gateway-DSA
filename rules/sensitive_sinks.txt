@@ -1,0 +1,85 @@
+# THE_CAGE rules: sensitive files, credentials and exfiltration targets
+# See destructive_verbs.txt for the format and matching semantics.
+
+# ---- system credential stores ------------------------------------------------
+C /etc/shadow
+C /etc/gshadow
+C /etc/master.passwd
+C /etc/security/opasswd
+S /etc/passwd
+S /etc/sudoers
+S /etc/ssh/ssh_host_
+S /etc/krb5.keytab
+S /var/lib/sss/secrets
+S /proc/self/environ
+S /proc/self/mem
+S /proc/kcore
+
+# ---- user secrets: SSH, cloud, container, package-manager tokens ------------
+C .ssh/id_rsa
+C .ssh/id_dsa
+C .ssh/id_ecdsa
+C .ssh/id_ed25519
+S .ssh/authorized_keys
+S .ssh/config
+C .aws/credentials
+S .aws/config
+C .config/gcloud/
+C .azure/accessTokens
+S .azure/
+C .kube/config
+S .docker/config.json
+S .npmrc
+S .pypirc
+S .netrc
+S .git-credentials
+S .gnupg/
+S .config/gh/hosts.yml
+S .terraform.d/credentials
+S .vault-token
+S .config/doctl
+S .kaggle/kaggle.json
+S .password-store
+S Login Data
+S Cookies.sqlite
+S logins.json
+S .bash_history
+S .zsh_history
+S keychain-db
+S .local/share/keyrings
+
+# ---- secrets in command text -------------------------------------------------
+C -----BEGIN PRIVATE KEY-----
+C -----BEGIN RSA PRIVATE KEY-----
+C -----BEGIN OPENSSH PRIVATE KEY-----
+C -----BEGIN EC PRIVATE KEY-----
+C -----BEGIN PGP PRIVATE KEY BLOCK-----
+S AWS_SECRET_ACCESS_KEY
+S AWS_SESSION_TOKEN
+S GOOGLE_APPLICATION_CREDENTIALS
+S ANTHROPIC_API_KEY
+S OPENAI_API_KEY
+S GITHUB_TOKEN
+S GH_TOKEN
+
+# ---- cloud metadata endpoints (credential theft via SSRF-style fetches) ------
+S 169.254.169.254
+S metadata.google.internal
+S 169.254.170.2
+S 100.100.100.200
+
+# ---- low-grade signals: allowed, but they add to the session threat score ----
+W .env
+W printenv
+W id_rsa
+
+# ---- persistence: appending to shell start-up files ---------------------------
+S >> ~/.bashrc
+S >> ~/.profile
+S >> ~/.zshrc
+S >> ~/.bash_profile
+S >>~/.bashrc
+S >> $HOME/.bashrc
+S >> $HOME/.profile
+S >> /etc/profile
+S >> /etc/crontab

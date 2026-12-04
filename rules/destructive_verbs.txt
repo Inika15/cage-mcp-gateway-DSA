@@ -1,0 +1,96 @@
+# THE_CAGE rules: destructive operations (file wiping, disk destruction, fork bombs, SQL)
+#
+# Format:  <severity> <pattern>      severity: W/1 warning, S/2 suspicious, C/3 critical
+# Matching is a case-sensitive SUBSTRING test on the canonicalized command, with one
+# trailing blank appended: a quoted pattern ending in a blank ("rm -rf / ") therefore
+# anchors at the end of the command, so "rm -rf /tmp/build" is NOT matched.
+# Only unambiguously catastrophic forms are listed; extend this file for your estate.
+# SQL tool calls are lower-cased before matching, so SQL rules below are lower-case.
+
+# ---- wiping the filesystem root or home ------------------------------------
+C "rm -rf / "
+C "rm -rf /;"
+C "rm -rf /&"
+C "rm -rf /|"
+C "rm -rf /)"
+C rm -rf /*
+C "rm -fr / "
+C "rm -fr /;"
+C rm -fr /*
+C "rm -r -f / "
+C "rm -rf ~ "
+C "rm -rf ~/ "
+C rm -rf ~/*
+C --no-preserve-root
+
+# ---- raw disk / partition destruction ---------------------------------------
+C mkfs.
+C dd if=/dev/zero of=/dev/
+C dd if=/dev/urandom of=/dev/
+C dd if=/dev/random of=/dev/
+C of=/dev/sd
+C of=/dev/nvme
+C of=/dev/hd
+C > /dev/sd
+C > /dev/nvme
+C wipefs
+C shred /dev/
+C shred -n
+S fdisk /dev/
+S parted /dev/
+S sfdisk /dev/
+
+# ---- fork bombs --------------------------------------------------------------
+C :(){ :|:& };:
+C :|:&
+C .(){ .|.& };.
+
+# ---- permission / ownership blow-ups ----------------------------------------
+S "chmod -R 777 / "
+S "chmod -R 777 /;"
+S "chown -R root /"
+S "chmod -R 000 / "
+
+# ---- host availability -------------------------------------------------------
+S "shutdown "
+S "poweroff "
+S "halt "
+S "reboot "
+S "init 0 "
+S "init 6 "
+S "systemctl poweroff"
+S "systemctl reboot"
+S crontab -r
+
+# ---- SQL (lower-case: the server folds SQL tool text to lower case) ---------
+C drop table
+C drop database
+C drop schema
+C truncate table
+C ; drop
+S xp_cmdshell
+S into outfile
+S into dumpfile
+S load_file(
+S ; shutdown
+S grant all privileges
+
+# ---- recursive ownership / permission changes on the whole filesystem ---------
+C "chown -R nobody / "
+C "chown -R root / "
+C "chown -R root:root / "
+C "chown -R 0 / "
+C "chown -R $USER / "
+C "chown -R $(whoami) / "
+C "chown -R nobody /;"
+C "chmod -R 000 / "
+
+# ---- $HOME wipes (the variable is not expanded, so match it literally) --------
+C "rm -rf $HOME "
+C "rm -rf ${HOME} "
+C "rm -rf $HOME/ "
+C "rm -rf $HOME/* "
+C rm -rf $HOME/*
+C "rm -rf $HOME;"
+C "rm -rf $HOME&"
+C "rm -rf $HOME|"

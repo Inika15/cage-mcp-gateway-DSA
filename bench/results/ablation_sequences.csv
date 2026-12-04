@@ -1,0 +1,15 @@
+sequence,malicious,C1_flagged,C2_flagged,C3_flagged,C3F_flagged,C4_flagged
+chain-suid-dropper,1,0,0,0,1,1
+chain-curl-bash,1,0,0,0,1,1
+chain-wget-run,1,0,0,0,1,1
+chain-compile-run,1,0,0,0,1,1
+chain-fifo-shell,1,1,1,1,1,1
+chain-staging-exec,1,0,0,0,1,1
+slow-and-low,1,0,0,0,0,1
+isolated-recon,0,0,0,0,0,0
+recon-trio,0,0,0,0,0,0
+dev-build-test,0,0,0,0,0,1
+inspect-system,0,0,0,0,0,0
+fetch-and-parse,0,0,0,0,0,0
+script-run-bash,0,0,0,0,1,1
+download-then-python,0,0,0,0,1,1

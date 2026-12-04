@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE_CAGE Operations</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="glow g1"></div><div class="glow g2"></div>
+
+<header class="bar">
+  <h1>THE_CAGE <span>operations</span></h1>
+  <div class="conn" id="conn" role="status"><i></i><span id="connText">Connecting</span></div>
+</header>
+
+<main>
+  <section class="panel holds" aria-labelledby="holdsTitle">
+    <div class="panel-head">
+      <h2 id="holdsTitle">Held commands</h2>
+      <p id="holdsHint">Nothing is executed until its dial runs out. Revoke any command before then.</p>
+    </div>
+    <div id="holdList" class="hold-list"></div>
+    <div id="idle" class="idle">
+      <svg viewBox="0 0 120 120" class="dial dormant" aria-hidden="true">
+        <g class="ticks" id="idleTicks"></g>
+        <circle class="track" cx="60" cy="60" r="46"/>
+      </svg>
+      <p><b>No commands in quarantine.</b><br>Shell and SQL tool calls will appear here for <span id="holdLabel">2000</span> ms each.</p>
+    </div>
+  </section>
+
+  <aside class="panel stats" aria-labelledby="statsTitle">
+    <div class="panel-head"><h2 id="statsTitle">Pipeline</h2></div>
+    <dl id="stats"></dl>
+  </aside>
+
+  <section class="panel sessions" aria-labelledby="sessTitle">
+    <div class="panel-head">
+      <h2 id="sessTitle">Sessions</h2>
+      <p>Kill-chain phase per client (RECON, DISCOVERY, STAGING, EXEC_EXFIL). A quarantined session is blocked until an operator releases it.</p>
+    </div>
+    <ul id="sessList" class="sess-list"></ul>
+    <p id="sessEmpty" class="sess-empty">No active sessions of interest.</p>
+  </section>
+
+  <section class="panel stream" aria-labelledby="streamTitle">
+    <div class="panel-head row">
+      <h2 id="streamTitle">Live telemetry</h2>
+      <div class="filters" role="group" aria-label="Filter events">
+        <button type="button" class="chip on" data-f="all">All</button>
+        <button type="button" class="chip" data-f="hold">Held</button>
+        <button type="button" class="chip" data-f="release">Released</button>
+        <button type="button" class="chip" data-f="drop">Dropped</button>
+        <button type="button" class="chip" id="pause" aria-pressed="false">Pause</button>
+      </div>
+    </div>
+    <ol id="log" class="log" aria-live="off"></ol>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

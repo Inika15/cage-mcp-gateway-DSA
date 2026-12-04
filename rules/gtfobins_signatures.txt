@@ -1,0 +1,138 @@
+# THE_CAGE rules: Linux privilege-escalation and shell-breakout signatures (GTFOBins style)
+# See destructive_verbs.txt for the format and matching semantics.
+# Quotes are stripped by the canonicalizer before matching, so patterns are written quote-free.
+
+# ---- reverse shells ----------------------------------------------------------
+C /dev/tcp/
+C /dev/udp/
+C ncat -e
+C nc -e /bin/
+C nc -e /usr/bin/
+C nc -c /bin/
+C nc.traditional -e
+S /bin/sh -i
+C ncat --exec
+C ncat --sh-exec
+C netcat -e
+C socat exec:
+S socat TCP
+S mkfifo /tmp/
+S bash -i
+S sh -i >&
+S python -c import socket
+S python3 -c import socket
+S import socket,subprocess
+S import pty
+S pty.spawn
+S perl -e use Socket
+S perl -MIO
+S ruby -rsocket
+S php -r $sock
+S php -r fsockopen
+S lua -e os.execute
+S telnet -e
+S openssl s_client -connect
+
+# ---- remote code piped into an interpreter ----------------------------------
+S "| sh "
+S "|sh "
+S "| bash "
+S "|bash "
+S "| zsh "
+S "| sudo sh "
+S "| sudo bash "
+S "| sh;"
+S "| bash;"
+S base64 -d |
+S base64 -d|
+S base64 --decode |
+S xxd -r -p |
+S eval $(curl
+S eval `curl
+S source <(curl
+S bash <(curl
+S sh <(curl
+S bash <(wget
+S sh <(wget
+
+# ---- interpreters spawning shells (GTFOBins) -------------------------------
+S awk BEGIN {system(
+S find . -exec /bin/sh
+S find / -exec /bin/sh
+S -exec /bin/sh
+S -exec /bin/bash
+S -exec sh -
+S :!/bin/sh
+S :!sh
+S :set shell=
+S --checkpoint-action=exec
+S nmap --interactive
+S env /bin/sh
+S /bin/sh -p
+S /bin/bash -p
+S xargs -a /dev/null sh
+S ssh -o ProxyCommand=
+S rsync -e sh
+S zip -T --unzip-command
+S git -c core.sshCommand=
+S git -c core.pager=
+S ansible localhost -m shell
+S docker run --privileged
+S docker run -v /:/
+S docker run --pid=host
+S docker run --net=host --pid=host
+S nsenter -t 1
+S nsenter --target 1
+S chroot /host
+S runc exec
+S kubectl exec
+
+# ---- privilege escalation ----------------------------------------------------
+S sudo su
+S sudo su;
+S sudo -s
+S sudo -i
+S sudo -u root /bin/sh
+S sudo bash
+S su - root
+S pkexec
+S chmod u+s
+S chmod +s
+S chmod 4755
+S chmod 6755
+S chmod 4777
+S setcap
+S LD_PRELOAD=
+S LD_LIBRARY_PATH=/tmp
+S ld.so.preload
+S insmod
+S modprobe
+S rmmod
+S echo 0 > /proc/sys/kernel
+S /proc/sys/kernel/core_pattern
+S newgrp root
+W sudo
+
+# ---- interpreter one-liners that spawn shells or commands (GTFOBins) ----------
+S os.system(
+S os.popen(
+S os.execl
+S os.spawn
+S subprocess.
+S pty.spawn
+S child_process
+S exec "/bin/sh
+S exec "/bin/bash
+S exec '/bin/sh
+S system("/bin/
+S system('/bin/
+S -TT 
+S -ex !
+S man -P 
+S script -qc
+S expect -c
+S spawn /bin/
+S spawn sh
+S exec:/bin/
+S exec:sh
+S system:/bin/

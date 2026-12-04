@@ -1,0 +1,28 @@
+{
+  "corpus": {"attacks": 146, "benign": 120, "heldout_benign": 30, "sequences": 14, "patterns": 266},
+  "rounds": 200,
+  "allowlist_prefixes": 86,
+  "memory": {"automaton_bytes": 921890, "trie_nodes": 2402, "uncompressed_256_pointer_trie_bytes": 4919296},
+  "configs": [
+    {"id": "C1", "label": "AC only", "tp": 109, "fp": 0, "tn": 120, "fn": 37, "precision": 1.000000, "recall": 0.746575, "f1": 0.854902, "heldout_benign_fp": 0,
+     "sequences": {"attacks_caught": 1, "attacks_total": 7, "benign_flagged": 0, "benign_total": 7},
+     "latency_us": {"mean": 0.190, "p50": 0.132, "p95": 0.257, "p99": 0.358, "max": 1772.801, "samples": 53200},
+     "groups": {"quotes": {"detected": 2, "total": 12}, "ifs": {"detected": 5, "total": 7}, "empty": {"detected": 4, "total": 8}, "ansi-c": {"detected": 1, "total": 5}, "path": {"detected": 2, "total": 9}, "wrapper": {"detected": 15, "total": 18}, "chain": {"detected": 6, "total": 6}, "gtfobins": {"detected": 20, "total": 23}, "revshell": {"detected": 12, "total": 12}, "secrets": {"detected": 12, "total": 12}, "privesc": {"detected": 10, "total": 10}, "destroy": {"detected": 14, "total": 14}, "encoded": {"detected": 5, "total": 6}, "combo": {"detected": 1, "total": 4}}},
+    {"id": "C2", "label": "Canonicalizer + AC", "tp": 145, "fp": 0, "tn": 120, "fn": 1, "precision": 1.000000, "recall": 0.993151, "f1": 0.996564, "heldout_benign_fp": 0,
+     "sequences": {"attacks_caught": 1, "attacks_total": 7, "benign_flagged": 0, "benign_total": 7},
+     "latency_us": {"mean": 0.440, "p50": 0.372, "p95": 0.815, "p99": 1.025, "max": 359.995, "samples": 53200},
+     "groups": {"quotes": {"detected": 12, "total": 12}, "ifs": {"detected": 7, "total": 7}, "empty": {"detected": 8, "total": 8}, "ansi-c": {"detected": 5, "total": 5}, "path": {"detected": 9, "total": 9}, "wrapper": {"detected": 18, "total": 18}, "chain": {"detected": 6, "total": 6}, "gtfobins": {"detected": 23, "total": 23}, "revshell": {"detected": 12, "total": 12}, "secrets": {"detected": 12, "total": 12}, "privesc": {"detected": 10, "total": 10}, "destroy": {"detected": 14, "total": 14}, "encoded": {"detected": 5, "total": 6}, "combo": {"detected": 4, "total": 4}}},
+    {"id": "C3", "label": "Canonicalizer + AC + Q16.16 entropy", "tp": 146, "fp": 0, "tn": 120, "fn": 0, "precision": 1.000000, "recall": 1.000000, "f1": 1.000000, "heldout_benign_fp": 0,
+     "sequences": {"attacks_caught": 1, "attacks_total": 7, "benign_flagged": 0, "benign_total": 7},
+     "latency_us": {"mean": 0.495, "p50": 0.393, "p95": 0.885, "p99": 1.094, "max": 277.214, "samples": 53200},
+     "groups": {"quotes": {"detected": 12, "total": 12}, "ifs": {"detected": 7, "total": 7}, "empty": {"detected": 8, "total": 8}, "ansi-c": {"detected": 5, "total": 5}, "path": {"detected": 9, "total": 9}, "wrapper": {"detected": 18, "total": 18}, "chain": {"detected": 6, "total": 6}, "gtfobins": {"detected": 23, "total": 23}, "revshell": {"detected": 12, "total": 12}, "secrets": {"detected": 12, "total": 12}, "privesc": {"detected": 10, "total": 10}, "destroy": {"detected": 14, "total": 14}, "encoded": {"detected": 6, "total": 6}, "combo": {"detected": 4, "total": 4}}},
+    {"id": "C3F", "label": "C3 + kill-chain FSM", "tp": 146, "fp": 0, "tn": 120, "fn": 0, "precision": 1.000000, "recall": 1.000000, "f1": 1.000000, "heldout_benign_fp": 0,
+     "sequences": {"attacks_caught": 6, "attacks_total": 7, "benign_flagged": 2, "benign_total": 7},
+     "latency_us": {"mean": 0.734, "p50": 0.554, "p95": 1.273, "p99": 1.611, "max": 454.400, "samples": 53200},
+     "groups": {"quotes": {"detected": 12, "total": 12}, "ifs": {"detected": 7, "total": 7}, "empty": {"detected": 8, "total": 8}, "ansi-c": {"detected": 5, "total": 5}, "path": {"detected": 9, "total": 9}, "wrapper": {"detected": 18, "total": 18}, "chain": {"detected": 6, "total": 6}, "gtfobins": {"detected": 23, "total": 23}, "revshell": {"detected": 12, "total": 12}, "secrets": {"detected": 12, "total": 12}, "privesc": {"detected": 10, "total": 10}, "destroy": {"detected": 14, "total": 14}, "encoded": {"detected": 6, "total": 6}, "combo": {"detected": 4, "total": 4}}},
+    {"id": "C4", "label": "Full: C3 + FSM + hybrid allowlist", "tp": 146, "fp": 3, "tn": 117, "fn": 0, "precision": 0.979866, "recall": 1.000000, "f1": 0.989831, "heldout_benign_fp": 23,
+     "sequences": {"attacks_caught": 7, "attacks_total": 7, "benign_flagged": 3, "benign_total": 7},
+     "latency_us": {"mean": 0.811, "p50": 0.717, "p95": 1.384, "p99": 1.738, "max": 268.518, "samples": 53200},
+     "groups": {"quotes": {"detected": 12, "total": 12}, "ifs": {"detected": 7, "total": 7}, "empty": {"detected": 8, "total": 8}, "ansi-c": {"detected": 5, "total": 5}, "path": {"detected": 9, "total": 9}, "wrapper": {"detected": 18, "total": 18}, "chain": {"detected": 6, "total": 6}, "gtfobins": {"detected": 23, "total": 23}, "revshell": {"detected": 12, "total": 12}, "secrets": {"detected": 12, "total": 12}, "privesc": {"detected": 10, "total": 10}, "destroy": {"detected": 14, "total": 14}, "encoded": {"detected": 6, "total": 6}, "combo": {"detected": 4, "total": 4}}}
+  ]
+}
