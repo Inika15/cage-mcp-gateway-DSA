@@ -4,6 +4,7 @@
 
 #include "server.h"
 
+#include "caps.h"
 #include "canonicalizer.h"
 #include "common.h"
 #include "entropy.h"
@@ -39,6 +40,7 @@
 #define TXT_MALFORMED  "Execution denied: Malformed request."
 #define TXT_CANCELLED  "Execution denied: Cancelled by operator."
 #define TXT_NOT_ALLOWED "Execution denied: Command not on the allowlist."
+#define TXT_CAPABILITY "Execution denied: Dangerous capability detected."
 #define TXT_KILLCHAIN  "Execution denied: Kill-chain escalation detected."
 #define TXT_SHUTDOWN   "Execution denied: Server shutting down."
 #define TXT_BUSY       "Server busy: try again."
@@ -430,6 +432,16 @@ void cage_inspect_policy(const CagePolicy *pol, const char *text, size_t len, bo
                 copy_str(out->rule, sizeof(out->rule), matched);
             }
         }
+        if (!out->deny && pol->caps) {
+            char why[96];
+            unsigned bit = cap_scan(out->canonical, tl, pol->caps, why, sizeof(why));
+            if (bit) {
+                out->score += SCORE_SUSPICIOUS;
+                out->deny = true;
+                out->reason = TXT_CAPABILITY;
+                snprintf(out->rule, sizeof(out->rule), "cap:%s %s", cap_name(bit), why);
+            }
+        }
         if (!out->deny && !(pol->disable & CAGE_NO_ENTROPY) && entropy_scan(out->canonical, tl, &eh)) {
             out->score += SCORE_ENTROPY;
             out->deny = true;
@@ -478,19 +490,24 @@ void cage_inspect_session(const CagePolicy *pol, SessionLedger *ledger, const ch
                           CageVerdict *out)
 {
     int bonus = 0;
-    char chain[64] = "";
+    char chain[128] = "";
 
     cage_inspect_policy(pol, text, len, sql, out);
 
     if (use_fsm) {
-        AttackPhase ph[16];
-        size_t n = fsm_classify_command(out->canonical, strlen(out->canonical), ph, 16), k;
+        FsmEvent ev[16];
+        size_t n = fsm_command_events(out->canonical, strlen(out->canonical), ev, 16), k;
         for (k = 0; k < n; k++) {
             FsmStep st;
-            if (session_fsm_observe(ledger, client_id, ph[k], now, &st) && st.bonus > 0) {
+            if (session_fsm_event(ledger, client_id, &ev[k], !(pol->disable & CAGE_NO_PROVENANCE), now, &st) &&
+                st.bonus > 0) {
                 bonus += st.bonus;
-                snprintf(chain, sizeof(chain), "kill-chain %s->%s", fsm_phase_name(st.from),
-                         fsm_phase_name(st.to));
+                if (st.linked == FSM_ORIGIN_REMOTE)
+                    snprintf(chain, sizeof(chain), "kill-chain %s->%s (runs fetched %s)", fsm_phase_name(st.from),
+                             fsm_phase_name(st.to), ev[k].name);
+                else
+                    snprintf(chain, sizeof(chain), "kill-chain %s->%s", fsm_phase_name(st.from),
+                             fsm_phase_name(st.to));
             }
         }
     }
@@ -538,6 +555,9 @@ static void inspect_one(CageServer *s, QueueItem *it, const McpMessage *m, Verdi
         pol.mode = s->cfg.mode;
         pol.allowlist = s->cfg.allowlist;
         pol.strict_dynamic = s->cfg.strict_dynamic;
+        if (s->cfg.disable_provenance)
+            pol.disable |= CAGE_NO_PROVENANCE;
+        pol.caps = s->cfg.caps;
         cage_inspect_session(&pol, s->ledger, it->client_id,
                              !s->cfg.disable_fsm && m->tool_class == MCP_TOOL_SHELL,
                              text, tl, m->tool_class == MCP_TOOL_SQL, session_now(), &cv);

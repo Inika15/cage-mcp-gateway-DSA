@@ -88,6 +88,8 @@ typedef struct {
 
     /* Kill-chain FSM (Phase 7) is ON unless this is set (used by the ablation study). */
     bool        disable_fsm;
+    bool        disable_provenance;
+    unsigned    caps;            /* CAP_* classes to enforce (0 = off)                        */
 } CageConfig;
 
 #define SERVER_AUTH_TOKEN_MIN 16
@@ -143,6 +145,7 @@ void cage_inspect_text(const AhoCorasickAutomaton *rules, const char *text, size
  * study needs. A zeroed `disable` means every stage is on. */
 #define CAGE_NO_CANON   1u    /* match the raw text (no canonicalization)        */
 #define CAGE_NO_ENTROPY 2u    /* skip the Q16.16 entropy detector                */
+#define CAGE_NO_PROVENANCE 4u /* kill-chain FSM without artifact provenance (ablation) */
 
 typedef struct {
     const AhoCorasickAutomaton *rules;     /* may be NULL in CAGE_MODE_ALLOWLIST */
@@ -150,6 +153,7 @@ typedef struct {
     const Allowlist *allowlist;            /* required unless mode == blocklist  */
     bool             strict_dynamic;
     unsigned         disable;
+    unsigned         caps;                 /* CAP_* classes to enforce; 0 = capability detector off */
 } CagePolicy;
 
 void cage_inspect_policy(const CagePolicy *pol, const char *text, size_t len, bool sql,

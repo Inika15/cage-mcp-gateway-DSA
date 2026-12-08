@@ -76,6 +76,12 @@ static void test_prefix_matching(void)
     CHECK(ok(a, "./test --verbose"));
     CHECK(!ok(a, "./testing"));
     CHECK(!ok(a, "./evil"));
+    CHECK(ok(a, "{ ls -la; }"));                    /* command group: grouping words are not commands */
+    CHECK(ok(a, "true && { ls; }") == false);       /* "true" is not approved here */
+    CHECK(!ok(a, "{ rm -rf /; }"));                 /* the inner command is still checked */
+    CHECK(!ok(a, "{ ls; rm x; }"));
+    CHECK(!ok(a, "{ }"));                           /* nothing inside: refuse */
+    CHECK(!ok(a, "{ls"));                           /* "{ls" is one word, not a group */
     CHECK(!ok(a, ""));                              /* nothing to approve: refuse (fail closed) */
     CHECK(!ok(a, "   "));
     CHECK(!ok(a, ";;;"));

@@ -1,0 +1,14 @@
+kind,n,stateless_detected,fsm_only_detected,stateful_detected,stateful_prevented,stateful_lead_mean
+attack/full-chain,40,0.0,1.0,1.0,1.0,3.0
+attack/local-build-after-recon,40,0.0,1.0,1.0,1.0,3.0
+attack/local-build-only,40,0.0,1.0,0.0,0.0,2.0
+attack/noisy,40,0.0,1.0,1.0,1.0,3.0
+attack/obfuscated,40,0.025,0.825,0.825,0.6,2.9
+attack/partial-chain,40,0.0,0.75,0.7,0.7,1.95
+attack/session-hop,40,0.0,0.0,0.0,0.0,4.0
+attack/slow-and-low,40,0.0,0.0,0.0,0.0,4.0
+benign/admin,40,0.0,0.0,0.0,0.0,0.0
+benign/build,40,0.0,0.375,0.0,0.0,0.0
+benign/debug,40,0.0,0.0,0.0,0.0,0.0
+benign/dev,40,0.0,0.0,0.0,0.0,0.0
+benign/install,40,0.0,0.9,0.9,0.9,0.0

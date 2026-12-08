@@ -7,13 +7,13 @@ LDFLAGS += -pthread
 
 CORE_SRC := src/ring_buffer.c src/aho_corasick.c src/hash_table.c \
             src/canonicalizer.c src/entropy.c src/mcp_parser.c src/server.c \
-            src/rules.c src/telemetry.c src/fsm.c src/allowlist.c
+            src/rules.c src/telemetry.c src/fsm.c src/allowlist.c src/caps.c
 CORE_OBJ := $(CORE_SRC:src/%.c=build/%.o)
-TESTS    := test_phase1 test_phase2 test_phase3 test_phase4 test_rules test_evasion test_ac_trie test_phase7_fsm test_allowlist
+TESTS    := test_phase1 test_phase2 test_phase3 test_phase4 test_rules test_evasion test_ac_trie test_phase7_fsm test_allowlist test_caps
 
 DBG := $(CSTD) $(WARN) -pthread -Iinclude
 
-.PHONY: all test asan tsan valgrind strict clean cli-test cli-test-san bench paper-eval cache-experiment
+.PHONY: all test asan tsan valgrind strict clean cli-test cli-test-san bench paper-eval cache-experiment fidelity adaptive datasets
 
 all: the_cage
 
@@ -94,8 +94,27 @@ paper-eval: build/benchmark_ablation the_cage
 	./build/benchmark_ablation --out bench/results
 	./build/benchmark_ablation --dump-corpus build/corpus.jsonl
 	python3 -I bench/compare_baselines.py --binary ./the_cage --rules rules --out bench/results --corpus build/corpus.jsonl
+	python3 -I bench/session_bench.py --binary ./the_cage --rules rules --out bench/results
 
 # Phase 8 experiment: exact-match verdict cache vs uncached inspection (not shipped)
 cache-experiment: $(CORE_OBJ) | build
 	$(CC) $(CFLAGS) bench/experiment_digest_cache.c $(CORE_OBJ) -o build/experiment_digest_cache $(LDFLAGS)
 	./build/experiment_digest_cache
+
+# Fidelity: does the canonicalizer reveal what real bash would execute? (needs bash; runs variants in a restricted sandbox)
+fidelity: the_cage
+	python3 -I bench/obfuscate.py --seed 1 --out build/obfuscated.jsonl
+	python3 -I tests/fidelity/run_fidelity.py --binary ./the_cage --rules rules --out bench/results --jobs 8
+
+# Adaptive black-box evasion: default vs --strict-dynamic vs hybrid (needs bash; same sandbox as `fidelity`)
+adaptive: the_cage
+	python3 -I bench/adaptive_attack.py --binary ./the_cage --rules rules --seed 1 --budget 2000
+	python3 -I bench/adaptive_attack.py --binary ./the_cage --rules rules --seed 1 --budget 2000 --tag _strict "--flags=--strict-dynamic"
+	python3 -I bench/adaptive_attack.py --binary ./the_cage --rules rules --seed 1 --budget 2000 --tag _hybrid "--flags=--mode hybrid --allowlist bench/allowlist_benign.txt"
+
+# Public datasets (NL2Bash, GTFOBins, Atomic Red Team): pinned clone, family-disjoint dev/test split, dev evaluation.
+# The test split is a ONE-SHOT run: `python3 -I bench/eval_datasets.py --split test` after the rules are frozen.
+datasets: the_cage
+	python3 bench/datasets.py fetch --cache build/datasets
+	python3 bench/datasets.py build --cache build/datasets
+	python3 -I bench/eval_datasets.py --binary ./the_cage --rules rules --split dev

@@ -1,0 +1,35 @@
+basename
+cat
+cp
+curl
+date
+df
+diff
+docker ps
+echo
+find
+git diff
+git status
+grep
+head
+ls
+make
+mkdir
+mv
+npm install
+pip list
+ps
+pwd
+python3
+sed
+sort
+tail
+tar
+touch
+uname
+uptime
+wc
+whoami
+true
+false
+wait

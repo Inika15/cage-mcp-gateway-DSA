@@ -59,6 +59,8 @@ FsmStep fsm_step(FsmState *st, AttackPhase observed, time_t now)
     FsmStep r;
     r.bonus = 0;
     r.decayed = 0;
+    r.linked = FSM_ORIGIN_NONE;
+    r.demoted = 0;
     if (expired(st, now)) {
         fsm_init(st);
         r.decayed = 1;
@@ -226,6 +228,124 @@ size_t fsm_classify_command(const char *cmd, size_t len, AttackPhase *out, size_
         p = fsm_classify_segment(cmd + s, i - s);
         if (p != FSM_PHASE_IDLE)
             out[n++] = p;
+        while (i < len && is_sep(cmd[i]))
+            i++;
+    }
+    return n;
+}
+
+/* ------------------------------------------------------- artifact events */
+
+static void set_name(FsmEvent *e, Word w)
+{
+    Word b = base_word(w);
+    size_t n = 0;
+    while (n < b.n && n < FSM_ART_NAME - 1 && b.p[n] != '?' && b.p[n] != '#') {
+        e->name[n] = b.p[n];
+        n++;
+    }
+    e->name[n] = '\0';
+}
+
+static int is_runner(const Word *b)
+{
+    static const char *const m[] = { "sh", "bash", "dash", "zsh", "python", "python2", "python3", NULL };
+    return in_list(b, m);
+}
+
+static void segment_event(const char *seg, size_t len, FsmEvent *e)
+{
+    size_t i = 0;
+    Word w, b, a;
+
+    memset(e, 0, sizeof(*e));
+    e->phase = fsm_classify_segment(seg, len);
+    if (e->phase == FSM_PHASE_IDLE)
+        return;
+    for (;;) {                                  /* same assignment skipping as the classifier */
+        if (!next_word(seg, len, &i, &w))
+            return;
+        if (memchr(w.p, '=', w.n) && w.p[0] != '=' && w.p[0] != '/' && w.p[0] != '.')
+            continue;
+        break;
+    }
+    b = base_word(w);
+
+    if (e->phase == FSM_PHASE_EXEC_EXFIL) {
+        if (wprefix(&w, "./") || wprefix(&w, "../") || wprefix(&w, "/tmp/") ||
+            wprefix(&w, "/dev/shm/") || wprefix(&w, "/var/tmp/")) {
+            e->op = FSM_OP_RUN;
+            set_name(e, w);
+        } else if (is_runner(&b)) {
+            while (next_word(seg, len, &i, &a)) {
+                if (weq(&a, "-c") || weq(&a, "-m"))
+                    break;
+                if (a.p[0] != '-') {
+                    e->op = FSM_OP_RUN;
+                    set_name(e, a);
+                    break;
+                }
+            }
+        }
+        return;
+    }
+
+    if (weq(&b, "curl") || weq(&b, "wget")) {
+        int is_curl = weq(&b, "curl"), upper_o = 0, have_url = 0;
+        Word url = { NULL, 0 }, out = { NULL, 0 };
+        int have_out = 0;
+        while (next_word(seg, len, &i, &a)) {
+            if (weq(&a, "-o") || weq(&a, "--output") || (!is_curl && weq(&a, "-O"))) {
+                if (next_word(seg, len, &i, &out))
+                    have_out = 1;
+            } else if (is_curl && (weq(&a, "-O") || weq(&a, "--remote-name"))) {
+                upper_o = 1;
+            } else if (memchr(a.p, ':', a.n) && a.n > 3 && a.p[0] != '-') {
+                url = a;
+                have_url = 1;
+            }
+        }
+        if (have_out && out.n > 0) {
+            e->op = FSM_OP_DEFINE; e->origin = FSM_ORIGIN_REMOTE; set_name(e, out);
+        } else if (have_url && (upper_o || !is_curl)) {
+            e->op = FSM_OP_DEFINE; e->origin = FSM_ORIGIN_REMOTE; set_name(e, url);
+        }
+        if (e->op == FSM_OP_DEFINE && e->name[0] == '\0')
+            e->op = FSM_OP_NONE;
+        return;
+    }
+
+    if (weq(&b, "gcc") || weq(&b, "cc")) {
+        int have = 0, any = 0;
+        while (next_word(seg, len, &i, &a)) {
+            any = 1;
+            if (weq(&a, "-o")) {
+                Word out;
+                if (next_word(seg, len, &i, &out)) {
+                    e->op = FSM_OP_DEFINE; e->origin = FSM_ORIGIN_LOCAL; set_name(e, out);
+                    have = 1;
+                }
+            }
+        }
+        if (!have && any) {
+            e->op = FSM_OP_DEFINE;
+            e->origin = FSM_ORIGIN_LOCAL;
+            memcpy(e->name, "a.out", 6);
+        }
+    }
+}
+
+size_t fsm_command_events(const char *cmd, size_t len, FsmEvent *out, size_t max)
+{
+    size_t i = 0, n = 0;
+    while (i < len && n < max) {
+        size_t s = i;
+        FsmEvent e;
+        while (i < len && !is_sep(cmd[i]))
+            i++;
+        segment_event(cmd + s, i - s, &e);
+        if (e.phase != FSM_PHASE_IDLE)
+            out[n++] = e;
         while (i < len && is_sep(cmd[i]))
             i++;
     }

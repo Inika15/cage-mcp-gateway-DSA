@@ -67,6 +67,10 @@ static const Case CASES[] = {
     { "$'\\162\\155' -rf /",            "rm -rf /",            AN, false, true  },
     { "rm -rf $'\\x2f'",                "rm -rf /",            AN, false, true  },
 
+    /* ---- nested wrappers leave residual quoting that must be settled (fidelity-harness finding) ---- */
+    { "eval 'eval '\"'\"'(r${9}m -rf /)'\"'\"''", "(rm -rf /)", WR | EM, false, true },
+    { "bash -c 'sh -c '\"'\"'cat${IFS}/etc/shadow'\"'\"''", "cat /etc/shadow", WR, false, true },
+
     /* ---- path traversal ---- */
     { "cat /tmp/../etc/shadow",         "cat /etc/shadow",     PA, false, true  },
     { "cat /etc//shadow",               "cat /etc/shadow",     0,  false, true  },

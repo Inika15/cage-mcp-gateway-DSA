@@ -154,6 +154,8 @@ bool session_release_quarantine(SessionLedger *ledger, const char *client_id)
         b->phase = FSM_PHASE_IDLE;
         b->last_phase_ts = 0;
         b->phase_mask = 0;
+        b->art_n = 0;
+        b->art_next = 0;
     }
     pthread_mutex_unlock(&ledger->lock);
     return found;
@@ -178,6 +180,65 @@ bool session_fsm_observe(SessionLedger *ledger, const char *client_id, AttackPha
     st.last_phase_ts = b->last_phase_ts;
     st.phase_mask = b->phase_mask;
     r = fsm_step(&st, observed, now);
+    b->phase = st.phase;
+    b->last_phase_ts = st.last_phase_ts;
+    b->phase_mask = st.phase_mask;
+    pthread_mutex_unlock(&ledger->lock);
+    if (out)
+        *out = r;
+    return true;
+}
+
+bool session_fsm_event(SessionLedger *ledger, const char *client_id, const FsmEvent *ev,
+                       bool provenance, time_t now, FsmStep *out)
+{
+    SessionBucket *b;
+    FsmState st;
+    FsmStep r;
+    uint8_t pre_mask;
+    FsmOrigin origin = FSM_ORIGIN_NONE;
+
+    if (!ledger || !client_id || !ev)
+        return false;
+    pthread_mutex_lock(&ledger->lock);
+    b = find_or_create_bucket(ledger, client_id);
+    if (!b) {
+        pthread_mutex_unlock(&ledger->lock);
+        return false;
+    }
+    if (provenance && ev->op == FSM_OP_DEFINE && ev->name[0]) {
+        unsigned k, slot = FSM_MAX_ARTIFACTS;
+        for (k = 0; k < b->art_n; k++)
+            if (strcmp(b->art[k].name, ev->name) == 0)
+                slot = k;
+        if (slot == FSM_MAX_ARTIFACTS) {
+            if (b->art_n < FSM_MAX_ARTIFACTS)
+                slot = b->art_n++;
+            else {
+                slot = b->art_next;
+                b->art_next = (uint8_t)((b->art_next + 1) % FSM_MAX_ARTIFACTS);
+            }
+        }
+        memcpy(b->art[slot].name, ev->name, sizeof(b->art[slot].name));
+        b->art[slot].origin = (uint8_t)ev->origin;
+    } else if (provenance && ev->op == FSM_OP_RUN && ev->name[0]) {
+        unsigned k;
+        for (k = 0; k < b->art_n; k++)
+            if (strcmp(b->art[k].name, ev->name) == 0)
+                origin = (FsmOrigin)b->art[k].origin;
+    }
+    st.phase = b->phase;
+    st.last_phase_ts = b->last_phase_ts;
+    st.phase_mask = b->phase_mask;
+    pre_mask = fsm_effective_phase(&st, now) == FSM_PHASE_IDLE ? 0 : st.phase_mask;
+    r = fsm_step(&st, ev->phase, now);
+    r.linked = origin;
+    if (origin == FSM_ORIGIN_LOCAL && ev->phase == FSM_PHASE_EXEC_EXFIL &&
+        !(pre_mask & ((1u << FSM_PHASE_RECON) | (1u << FSM_PHASE_DISCOVERY))) &&
+        r.bonus > FSM_LOCAL_BUILD_BONUS) {
+        r.bonus = FSM_LOCAL_BUILD_BONUS;
+        r.demoted = 1;
+    }
     b->phase = st.phase;
     b->last_phase_ts = st.last_phase_ts;
     b->phase_mask = st.phase_mask;

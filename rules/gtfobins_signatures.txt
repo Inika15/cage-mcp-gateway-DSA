@@ -61,7 +61,9 @@ S find . -exec /bin/sh
 S find / -exec /bin/sh
 S -exec /bin/sh
 S -exec /bin/bash
-S -exec sh -
+S -exec sh ;
+S -exec sh -p
+S -exec sh -i
 S :!/bin/sh
 S :!sh
 S :set shell=

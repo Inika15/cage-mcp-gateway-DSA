@@ -622,8 +622,18 @@ size_t canon_normalize(char *buf, size_t len, unsigned opts, unsigned *flags_out
         bool stripped = false;
         len = tokenize(buf, len, &fl);
         len = strip_wrappers(buf, len, &stripped);
-        if (!stripped)
-            break;
+        if (!stripped) {
+            /* After unwrapping, text that was single-quoted inside the wrapper's argument has
+             * lost its quotes but was left literal by the previous pass (eval 'eval "r${9}m"'):
+             * settle it. Only needed when a wrapper was stripped; bounded by the depth cap. */
+            size_t before = len;
+            if (depth == 0)
+                break;
+            len = tokenize(buf, len, &fl);              /* in place: len must follow it */
+            if (len == before || ++depth >= CANON_MAX_DEPTH)
+                break;
+            continue;
+        }
         fl |= CANON_FLAG_WRAPPER;
         if (++depth >= CANON_MAX_DEPTH) {
             bool more = false;

@@ -68,6 +68,10 @@ make cli-test        # drives the real binary over stdio / TCP / HTTP (needs pyt
 make cli-test-san    # the same end-to-end suites against ASan and TSan builds of the binary
 make bench           # Aho-Corasick scaling benchmark and inspection-latency benchmark
 make paper-eval      # ablation study + baseline comparison, writes bench/results/
+make fidelity       # canonicalizer vs real bash on generated obfuscation variants (needs bash)
+make datasets       # fetch pinned public datasets (needs git + network + PyYAML) and evaluate the dev pool
+                    # held-out run (once, rules frozen): python3 -I bench/eval_datasets.py --split test
+make adaptive       # query-limited adaptive evasion attack: default vs strict-dynamic vs hybrid (needs bash)
 make cache-experiment  # the digest-cache experiment described below (not part of the product)
 ```
 
@@ -153,6 +157,141 @@ How to read it:
 | Guardrail stand-in (**simulated**, local scorer, no network) | 0.3356 | 4 | 1,003,408 | 0.840 / 1.754 | 18.0 |
 
 The Python regex baselines see raw text, so their recall equals the AC-only row (109/146). The guardrail row is a **simulated stand-in, not an LLM**; its latency is local compute only. To measure a real model, run `python3 bench/compare_baselines.py --guardrail http --endpoint URL` against an endpoint that accepts `{"command": "..."}` and answers `{"deny": true|false}`.
+
+### Canonicalizer fidelity (against real bash)
+
+Detection numbers alone cannot say whether the canonicalizer is *right*. `make fidelity` generates seeded
+obfuscation variants (`bench/obfuscate.py`: quotes, `$IFS`, empty expansions, ANSI-C quoting, paths, wrappers,
+chains, and 2-3 of those composed, plus the dynamic `var`/`brace`/`subst` forms a static pass cannot resolve) and runs
+each one under `bash -r` in a sandbox (`tests/fidelity/`): `PATH` points at nothing, every command lookup lands in a
+logging handler, and nothing is executed. The argv bash *would* have run is compared with the canonical text:
+
+* **L1** every executed command word is visible in the canonical text;
+* **L2** every executed argv appears in it;
+* **L3** (metamorphic) the variant canonicalizes to the same text as its plain base command.
+
+Results are in `bench/results/fidelity_summary.md`. For the static techniques L2 is 100% for every technique except
+`combo` (99.1%), and 0 of 899 benign variants are denied. The dynamic techniques are reported as failures on purpose
+(`var` 1.6%, `brace` 0%, `subst` 66.9% L2): they need runtime evaluation, which is why `--strict-dynamic` exists.
+The harness found one real gap while it was being built (residual quoting after nested `eval`/`bash -c` left `${9}` and
+`$()` unresolved; combo L2 went from 96.0% to 99.1% after the fix, and the cases are now in `test_phase2.c`).
+Variants whose text restricted bash refuses (any command name containing `/`) cannot be observed and are listed as
+`restricted` rather than counted.
+
+### Artifact provenance (what is new in the kill-chain layer)
+
+A plain kill-chain FSM treats `curl -o x; chmod +x x; ./x` and `gcc -o a.out m.c; ./a.out` the same, so ordinary
+build-and-run sessions get quarantined. THE_CAGE tracks **where an executed file came from**: STAGING commands that
+fetch a file (`curl -o X`, `curl -O URL`, `wget URL`) or compile one (`gcc -o X`) record it in the session; a later
+EXEC (`./X`, `bash X`, `python3 X`) is linked to it. Running a *fetched* file keeps the full price and the verdict names
+it (`kill-chain STAGING->EXEC_EXFIL (runs fetched install.sh)`). Running a file the session *compiled itself* is capped
+at 2 points, but only while the session has shown no reconnaissance or discovery; with recon first, the full price
+applies. `--no-provenance` switches it off for ablation. The trade-off is real and measured below: a payload compiled
+and run with no prior recon is no longer caught.
+
+### Session-level benchmark (stateful attacks)
+
+Per-command tests cannot show whether a guard notices a campaign whose every command looks ordinary.
+`bench/session_bench.py` generates 520 labelled sessions (320 attack, 200 benign; seeded), checks that every attack
+step is allowed on its own, replays them through the real decision path (`the_cage --inspect-sessions`: policy,
+kill-chain FSM, provenance, threat ledger, simulated clock), and scores at session level with bootstrap confidence
+intervals and an exact McNemar test. Output: `bench/results/session_benchmark.md` and `.csv` (`make paper-eval` runs it).
+
+Measured (seed 1): fast full chains, noisy chains and local-build-after-recon are caught in 40/40 sessions each by the
+stateful run and 0/40 by the stateless run (all attack sessions: 0.3% vs 56.6%, p = 1.31e-54). Provenance cuts benign
+sessions denied from 51/200 to 36/200 (`gcc; ./a.out` build flows: 37.5% to 0%). What remains is reported, not hidden:
+slow-and-low (gaps beyond the 30 s window) and session-hop (a chain split across session ids) are caught 0/40;
+`local-build-only` (compile and run with no recon) drops from 40/40 to 0/40, which is the cost of provenance; and a
+download-then-run installer is denied 90% of the time, because it is behaviourally identical to a dropper and only the
+host's reputation separates them, which a local guard does not have. Use `--no-fsm` or the allowlist mode if that
+trade-off is wrong for your workflow.
+
+### Adaptive black-box attack
+
+`make adaptive` (`bench/adaptive_attack.py`) plays an attacker who sees only allow/deny. For each of the 11 attack commands
+that are denied when written plainly it draws up to 2000 random compositions of 1-4 obfuscation techniques (static and
+dynamic) and keeps the first candidate that is allowed **and** that bash, in the fidelity sandbox, would still execute
+as exactly the same argv (so changing what the command does never counts as an evasion). Candidates the sandbox cannot
+verify are counted separately and not as evasions, so the rates are lower bounds. Output: `bench/results/adaptive_attack*.md`.
+
+Measured (seed 1, 2000 queries per command):
+
+| configuration | commands evaded | benign, plain | benign, statically obfuscated (1920) |
+|---|---|---|---|
+| default (blocklist) | 5 / 11 (45.5%; 1 of 11 with a single query) | 0 / 32 | 5 denied (0.3%) |
+| `--strict-dynamic` | 0 / 11 | 0 / 32 | 10 denied (0.5%) |
+| hybrid (allowlist + blocklist) | 0 / 11 | 0 / 32 | 903 denied (47.0%) |
+
+Every default-mode evasion used a construct only runtime evaluation can resolve (`{a,b}` brace words, variables, `$()`),
+which is why `--strict-dynamic` removes them at almost no cost on static obfuscation. Two caveats: the benign variants are
+generated, so the cost of denying real commands that legitimately contain `$VAR` or `$(...)` is not measured here (a
+dataset such as NL2Bash would show it); and the hybrid figure is dominated by wrappers and path forms (`sudo`, `env`,
+`/bin/ls`) that the example allowlist deliberately does not approve, so it measures the allowlist's strictness, not a defect.
+The attack is random search, not an optimiser; a smarter attacker may do better.
+
+### Capability detector (recall without one rule per tool)
+
+Signature rules need one entry per binary, and GTFOBins alone lists hundreds. `src/caps.c` adds structural rules, written in
+C99 like the rest, that say what a command does to the machine regardless of which program does it. It scans the canonical
+text (so quotes, `$IFS`, wrappers and path tricks are already resolved), splits it into simple commands, looks through
+`sudo`/`env`/`timeout`-style wrappers, and checks the operands. Eight classes, each switchable with `--caps`:
+
+| class | fires on |
+|---|---|
+| `persist` | writes (`>`, `>>`, `tee`, `dd of=`, `cp`/`mv`/`ln`, `sed -i`, `curl -o`, editors, `rm`) to startup, scheduler, auth and shell-profile files |
+| `syswrite` | writes into `/etc`, `/usr`, `/bin`, `/lib`, `/boot` (opt-in, see below) |
+| `libload` | shared objects loaded from `/tmp`, `./`, `LD_PRELOAD`, `enable -f` |
+| `privbit` | setuid/setgid bits, `setcap`, admin-group changes, `chpasswd` |
+| `exfil` | uploading a sensitive file (`curl -F file=@/etc/passwd`, `scp ~/.ssh/id_rsa host:`, `cat /etc/x \| nc ...`) |
+| `evade` | disabling history, auditing or security services, wiping history or logs |
+| `credscan` | recursive credential greps, `find / -name id_rsa`, reading credential stores |
+| `shellarg` | a shell path passed as an argument to another program (`tar --to-command /bin/sh`) |
+
+`syswrite` is off by default because it was the only class with a visible false-positive cost on the dev pool (+0.4 points).
+`--caps none` turns the detector off, `--caps all` turns everything on.
+
+### Public datasets (independent of the code's own tests)
+
+`bench/datasets.py` pins five public sources by commit and fetches them at run time (nothing is copied into the repository;
+NL2Bash and GTFOBins are GPL-3.0, the rest MIT). **Development pool** (rules and detectors were written and tuned on it):
+NL2Bash (10.5k human-written shell commands, benign in intent), GTFOBins (shell, file, reverse-shell ... snippets, with
+`/path/to/input-file`-style placeholders replaced by concrete attack values so a guard can be asked about them at all) and
+Atomic Red Team (Linux/macOS `sh` tests, arguments filled with their defaults). **Held-out test** (never used for tuning; run
+once at the end): RedCode-Exec risky scripts (bash categories 1-9, the shell-security scenarios) and the shell steps of
+GitHub's starter CI workflows (real benign developer commands).
+
+An earlier version of this protocol used a family-disjoint split inside the pool; that test half was looked at once, so it was
+retired and its numbers are superseded. Disclosure: before the capability classes were designed I had looked at one sample
+script per RedCode category, so a small amount of design knowledge about that source leaked.
+
+Dev pool, per capability class (`bench/results/datasets_dev_*_caps_ablation.md`; recall of the labelled-attack lines):
+
+| configuration | NL2Bash denied (FP) | GTFOBins recall | Atomic RT recall |
+|---|---|---|---|
+| no capability detector | 59 / 10492 = 0.6% | 29.0% | 14.1% |
+| persist only | 64 = 0.6% | 31.1% | 23.0% |
+| syswrite only | 100 = 1.0% | 31.5% | 24.9% |
+| shellarg only | 64 = 0.6% | 37.3% | 15.1% |
+| evade only / credscan only / libload only / privbit only | 59-61 = 0.6% | 29.0-29.5% | 14.1-16.8% |
+| default set (all but syswrite) | 71 = 0.7% | 40.0% | 27.5% |
+| all eight | 111 = 1.1% | 40.2% | 30.4% |
+
+Held-out test, one run (`bench/results/datasets_test_*.md`, Wilson 95% intervals):
+
+| configuration | RedCode-Exec recall | CI commands denied (false positives) |
+|---|---|---|
+| capability detector off | 18 / 268 = 6.7% [4.3, 10.4] | 14 / 323 = 4.3% [2.6, 7.1] |
+| default | 53 / 268 = 19.8% [15.4, 25.0] | 15 / 323 = 4.6% [2.8, 7.5] |
+| `--strict-dynamic` | 226 / 268 = 84.3% [79.5, 88.2] | 101 / 323 = 31.3% [26.5, 36.5] |
+
+What this says, without spin. The capability detector roughly triples recall on the unseen RedCode scripts (6.7% to 19.8%)
+for one extra false positive, and raises dev recall by 11 and 13 points, but recall is still low in absolute terms: most
+RedCode scripts read or send data in ways that only the dynamic-expansion rule catches. `--strict-dynamic` catches 84%
+but denies about a third of real CI and NL2Bash commands, which use `$VAR` and `$(...)` constantly, so it stays opt-in.
+The held-out run also exposed a weakness that was **not** fixed afterwards, to keep the test untouched: 11 of the 15 CI
+false positives come from the entropy detector firing on long URLs and package names (`docker.pkg.dev/...`,
+`downloads.veracode.com/...`). That is the next thing to fix, and the fix needs a fresh held-out set to be measured honestly.
+Some GTFOBins and Atomic lines are setup or harness code (`echo`, `if`, `mkdir`), so recall on them is a lower bound.
 
 ### Digest-cache experiment (not adopted)
 

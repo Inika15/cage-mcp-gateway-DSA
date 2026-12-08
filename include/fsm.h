@@ -46,11 +46,41 @@ typedef struct {
     uint8_t     phase_mask;  /* bit (1 << phase) for every phase seen in the window */
 } FsmState;
 
+/*
+ * Artifact provenance. A STAGING command that fetches a file from the network
+ * (curl -o X, wget URL) or compiles one (gcc -o X) DEFINES an artifact with an
+ * origin; a later EXEC command that runs it (./X, bash X, python3 X) is LINKED
+ * to it. Running a fetched file is the dropper pattern; running a file the same
+ * session just compiled from local source is an ordinary build-and-run, so when
+ * the session has shown no reconnaissance or discovery the escalation for that
+ * link is capped at FSM_LOCAL_BUILD_BONUS instead of the full STAGING->EXEC price.
+ */
+#define FSM_ART_NAME        48
+#define FSM_MAX_ARTIFACTS   6
+#define FSM_LOCAL_BUILD_BONUS 2
+
+typedef enum { FSM_ORIGIN_NONE = 0, FSM_ORIGIN_REMOTE, FSM_ORIGIN_LOCAL } FsmOrigin;
+typedef enum { FSM_OP_NONE = 0, FSM_OP_DEFINE, FSM_OP_RUN } FsmOp;
+
+typedef struct {
+    AttackPhase phase;
+    FsmOp       op;
+    FsmOrigin   origin;          /* for FSM_OP_DEFINE */
+    char        name[FSM_ART_NAME]; /* artifact file name (last path component) */
+} FsmEvent;
+
+typedef struct {
+    char    name[FSM_ART_NAME];
+    uint8_t origin;              /* FsmOrigin */
+} FsmArtifact;
+
 /* Result of one transition. */
 typedef struct {
     int         bonus;       /* threat points earned by this step (>= 0)  */
     AttackPhase from, to;    /* phase before / after the step              */
     int         decayed;     /* 1 if the window had expired and was reset  */
+    FsmOrigin   linked;      /* origin of the artifact this EXEC ran, if linked */
+    int         demoted;     /* 1 if the local-build cap lowered the bonus  */
 } FsmStep;
 
 /* Bonus weights, indexed [from][to]; a forward move only. See fsm.c. */
@@ -78,6 +108,12 @@ AttackPhase fsm_effective_phase(const FsmState *st, time_t now);
  * word(s). Returns FSM_PHASE_IDLE when the segment is not part of the chain.
  */
 AttackPhase fsm_classify_segment(const char *seg, size_t len);
+
+/*
+ * Like fsm_classify_command, but each event also carries the artifact it defines
+ * or runs. Segments with no phase and no artifact are skipped.
+ */
+size_t fsm_command_events(const char *cmd, size_t len, FsmEvent *out, size_t max);
 
 /*
  * Split a canonicalized command on ; | & newline ` $( ( ) and classify every

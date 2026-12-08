@@ -6,6 +6,7 @@
 #include "common.h"
 #include "rules.h"
 #include "server.h"
+#include "caps.h"
 #include "telemetry.h"
 
 #include <errno.h>
@@ -268,6 +269,8 @@ static void usage(FILE *o)
 "  the_cage [options] --check                               validate the rule files and exit\n"
 "  the_cage [options] --inspect 'COMMAND' [--sql]           show the verdict for one command\n"
 "  the_cage [options] --inspect-batch FILE|-  [--sql]        one verdict per line (JSON-escaped text); timing summary on stderr\n"
+"  the_cage [options] --inspect-sessions FILE|-            replay session<TAB>seconds<TAB>command lines through policy + kill-chain FSM + ledger\n"
+"  the_cage [options] --inspect-batch-json FILE|-           same, but one JSON object per line with the canonical text, flags and verdict\n"
 "\n"
 "options:\n"
 "  --rules DIR         directory of *.txt rule files        (default ./rules)\n"
@@ -277,6 +280,9 @@ static void usage(FILE *o)
 "  --allowlist FILE    approved command prefixes, one per line (every ; | && & ` $( segment must match)\n"
 "  --tools LIST        tool names to inspect, e.g. bash,run_cmd,query_db:sql (default: built-in aliases)\n"
 "  --no-fsm            turn the kill-chain state machine off\n"
+"  --no-provenance     kill-chain without artifact provenance (fetched vs locally built files); for ablation\n"
+"  --caps LIST         capability classes to enforce: all, none, or persist,syswrite,libload,privbit,exfil,evade,credscan,shellarg\n"
+"                      (default: all but syswrite)\n"
 "  --strict-dynamic    also deny commands with unresolvable $vars / $(..) / `..` / {a,b}\n"
 "  --ui PORT           serve the operator dashboard on http://127.0.0.1:PORT (loopback only)\n"
 "  --ui-dir DIR        directory holding index.html, style.css, app.js (default ./ui)\n"
@@ -405,7 +411,21 @@ static long peak_rss_kb(void)
     return kb;
 }
 
-static int do_batch(const CagePolicy *pol, const char *path, bool sql)
+static void put_json_str(const char *s)
+{
+    fputc('"', stdout);
+    for (; *s; s++) {
+        unsigned char c = (unsigned char)*s;
+        if (c == '"' || c == '\\') printf("\\%c", (char)c);
+        else if (c == '\n') fputs("\\n", stdout);
+        else if (c < 0x20 || c >= 0x7f) printf("\\u%04x", c);
+        else fputc((char)c, stdout);
+    }
+    fputc('"', stdout);
+}
+
+/* json_out: print one JSON object per line ({canon, flags, deny, rule}) instead of ALLOW/DENY. */
+static int do_batch(const CagePolicy *pol, const char *path, bool sql, bool json_out)
 {
     static CageVerdict v;
     static char line[4 * MAX_PAYLOAD_LEN], cmd[MAX_PAYLOAD_LEN];
@@ -430,7 +450,7 @@ static int do_batch(const CagePolicy *pol, const char *path, bool sql)
         sp.len = l;
         if (!mcp_unescape(&sp, cmd, sizeof(cmd), &cl)) {
             bad++;
-            fputs("ERROR\tbad escape or too long\n", stdout);
+            fputs(json_out ? "{\"error\":\"bad escape or too long\"}\n" : "ERROR\tbad escape or too long\n", stdout);
             continue;
         }
         clock_gettime(CLOCK_MONOTONIC, &ts);
@@ -445,7 +465,15 @@ static int do_batch(const CagePolicy *pol, const char *path, bool sql)
             cap = cap ? cap * 2 : 4096;
         }
         lat[n++] = t1 - t0;
-        if (v.deny) { denied++; printf("DENY\t%s\n", v.rule); } else fputs("ALLOW\n", stdout);
+        if (v.deny) denied++;
+        if (json_out) {
+            fputs("{\"canon\":", stdout);
+            put_json_str(v.canonical);
+            printf(",\"flags\":%u,\"deny\":%s,\"rule\":", v.canon_flags, v.deny ? "true" : "false");
+            put_json_str(v.rule);
+            fputs("}\n", stdout);
+        } else if (v.deny) printf("DENY\t%s\n", v.rule);
+        else fputs("ALLOW\n", stdout);
     }
     clock_gettime(CLOCK_MONOTONIC, &ts);
     loop1 = (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
@@ -464,6 +492,82 @@ static int do_batch(const CagePolicy *pol, const char *path, bool sql)
     return 0;
 }
 
+/*
+ * Replay command sequences through the same per-command decision the Inspector makes
+ * (policy, kill-chain FSM, threat ledger), with a simulated clock so a 10-minute
+ * campaign replays instantly. Input, one command per line:  session<TAB>seconds<TAB>escaped-command
+ * Output, one JSON object per input line. A session that is already quarantined is
+ * refused before inspection, as the server does. Rate limiting is not applied.
+ */
+static int do_sessions(const CagePolicy *pol, const char *path, bool sql, bool use_fsm)
+{
+    static CageVerdict v;
+    static char line[4 * MAX_PAYLOAD_LEN], cmd[MAX_PAYLOAD_LEN];
+    FILE *f = strcmp(path, "-") == 0 ? stdin : fopen(path, "r");
+    SessionLedger *ledger = session_ledger_init();
+
+    if (!f || !ledger) {
+        LOG_ERROR("cannot open '%s'", path);
+        if (f && f != stdin) fclose(f);
+        if (ledger) session_ledger_destroy(ledger);
+        return 1;
+    }
+    while (fgets(line, sizeof(line), f)) {
+        size_t l = strlen(line), cl = 0;
+        char *t1, *t2, *endp;
+        long secs;
+        McpSpan sp;
+        SessionInfo info[8];
+        size_t ni, k;
+        const char *phase = "IDLE";
+        bool deny, was_q;
+        const char *rule;
+
+        while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r'))
+            line[--l] = '\0';
+        t1 = strchr(line, '\t');
+        t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
+        if (!t2) { fputs("{\"error\":\"want session<TAB>seconds<TAB>command\"}\n", stdout); continue; }
+        *t1 = '\0';
+        *t2 = '\0';
+        secs = strtol(t1 + 1, &endp, 10);
+        if (*endp != '\0' || secs < 0 || strlen(line) >= 64) {
+            fputs("{\"error\":\"bad session or time\"}\n", stdout);
+            continue;
+        }
+        sp.ptr = t2 + 1;
+        sp.len = strlen(t2 + 1);
+        if (!mcp_unescape(&sp, cmd, sizeof(cmd), &cl)) {
+            fputs("{\"error\":\"bad escape or too long\"}\n", stdout);
+            continue;
+        }
+        was_q = session_is_quarantined(ledger, line);
+        if (was_q) {
+            deny = true;
+            rule = "session quarantined";
+        } else {
+            cage_inspect_session(pol, ledger, line, use_fsm, cmd, cl, sql, (time_t)secs, &v);
+            deny = v.deny;
+            rule = v.rule;
+        }
+        ni = session_snapshot(ledger, info, sizeof(info) / sizeof(info[0]), (time_t)secs);
+        for (k = 0; k < ni; k++)
+            if (strcmp(info[k].client_id, line) == 0)
+                phase = fsm_phase_name(info[k].phase);
+        fputs("{\"deny\":", stdout);
+        fputs(deny ? "true" : "false", stdout);
+        fputs(",\"rule\":", stdout);
+        put_json_str(rule);
+        printf(",\"score\":%d,\"quarantined\":%s,\"phase\":\"%s\",\"pre_quarantined\":%s}\n",
+               session_get_threat_score(ledger, line), session_is_quarantined(ledger, line) ? "true" : "false",
+               phase, was_q ? "true" : "false");
+    }
+    if (f != stdin) fclose(f);
+    fflush(stdout);
+    session_ledger_destroy(ledger);
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     const char *rules_dir = "rules", *listen_spec = NULL, *inspect_cmd = NULL, *ui_dir = "ui";
@@ -475,9 +579,12 @@ int main(int argc, char **argv)
     bool stdio_mode = false, per_conn = false, strict = false, check = false, sql = false;
     CageMode mode = CAGE_MODE_BLOCKLIST;
     const char *allow_file = NULL, *tools_spec = NULL, *batch_file = NULL;
+    bool batch_json = false;
+    const char *sessions_file = NULL;
     Allowlist *allow = NULL;
     McpToolSet tools;
-    bool no_fsm = false;
+    bool no_fsm = false, no_prov = false;
+    unsigned caps = CAP_DEFAULT;
     CagePolicy pol;
     char **down_argv = NULL;
     char host[64];
@@ -503,7 +610,13 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--check") == 0)            check = true;
         else if (strcmp(a, "--sql") == 0)              sql = true;
         else if (strcmp(a, "--no-fsm") == 0)           no_fsm = true;
+        else if (strcmp(a, "--no-provenance") == 0)    no_prov = true;
+        else if (strcmp(a, "--caps") == 0 && i + 1 < argc) {
+            if (!cap_parse(argv[++i], &caps)) { fprintf(stderr, "bad --caps list '%s'\n", argv[i]); return 2; }
+        }
+        else if (strcmp(a, "--inspect-sessions") == 0 && i + 1 < argc) sessions_file = argv[++i];
         else if (strcmp(a, "--inspect-batch") == 0 && i + 1 < argc) batch_file = argv[++i];
+        else if (strcmp(a, "--inspect-batch-json") == 0 && i + 1 < argc) { batch_file = argv[++i]; batch_json = true; }
         else if (strcmp(a, "--mode") == 0 && i + 1 < argc) {
             if (!cage_mode_parse(argv[++i], &mode)) {
                 fprintf(stderr, "the_cage: --mode must be blocklist, allowlist or hybrid\n");
@@ -634,8 +747,17 @@ int main(int argc, char **argv)
     pol.mode = mode;
     pol.allowlist = allow;
     pol.strict_dynamic = strict;
+    pol.caps = caps;
+    if (no_prov)
+        pol.disable |= CAGE_NO_PROVENANCE;
+    if (sessions_file) {
+        rc = do_sessions(&pol, sessions_file, sql, !no_fsm);
+        allowlist_destroy(allow);
+        ac_destroy(ac);
+        return rc;
+    }
     if (batch_file) {
-        rc = do_batch(&pol, batch_file, sql);
+        rc = do_batch(&pol, batch_file, sql, batch_json);
         allowlist_destroy(allow);
         ac_destroy(ac);
         return rc;
@@ -671,6 +793,8 @@ int main(int argc, char **argv)
     cfg.allowlist = allow;
     cfg.tools = &tools;
     cfg.disable_fsm = no_fsm;
+    cfg.disable_provenance = no_prov;
+    cfg.caps = caps;
     cfg.auth_token = listen_spec ? listen_tok : NULL;
     cfg.auth_timeout_ms = auth_timeout_ms;
     cfg.hooks.on_verified = h_verified;

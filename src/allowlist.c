@@ -160,6 +160,15 @@ bool allowlist_approves(const Allowlist *a, const char *cmd, size_t len, char *b
         e = i;
         while (s < e && is_blank(buf[s])) s++;
         while (e > s && is_blank(buf[e - 1])) e--;
+        /* "{ cmd; }" is a command group: the grouping words are not commands, the inner command still is checked */
+        while (e - s >= 2 && buf[s] == '{' && is_blank(buf[s + 1])) {
+            s += 2;
+            while (s < e && is_blank(buf[s])) s++;
+        }
+        while (e - s >= 1 && buf[e - 1] == '}' && (e - s == 1 || is_blank(buf[e - 2]))) {
+            e--;
+            while (e > s && is_blank(buf[e - 1])) e--;
+        }
         if (e == s)
             continue;
         segs++;

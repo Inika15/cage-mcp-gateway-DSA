@@ -22,6 +22,8 @@ typedef struct SessionBucket {
     AttackPhase phase;            /* kill-chain FSM state (Phase 7); all three are */
     time_t last_phase_ts;         /* protected by the ledger lock, like the rest   */
     uint8_t phase_mask;
+    FsmArtifact art[FSM_MAX_ARTIFACTS]; /* artifacts this session fetched or compiled */
+    uint8_t art_n, art_next;
     struct SessionBucket *next;   /* Separate Chaining */
 } SessionBucket;
 
@@ -67,6 +69,15 @@ time_t session_now(void);
  */
 bool session_fsm_observe(SessionLedger *ledger, const char *client_id, AttackPhase observed,
                          time_t now, FsmStep *out);
+
+/*
+ * Like session_fsm_observe, for one event with artifact provenance. A DEFINE
+ * event records the artifact; a RUN event is linked to it (step->linked) and,
+ * when `provenance` is true and the artifact is locally built and the session
+ * has shown no RECON/DISCOVERY, the bonus is capped at FSM_LOCAL_BUILD_BONUS.
+ */
+bool session_fsm_event(SessionLedger *ledger, const char *client_id, const FsmEvent *ev,
+                       bool provenance, time_t now, FsmStep *out);
 
 /* Read-only view of one session, for the operator dashboard. */
 typedef struct {
