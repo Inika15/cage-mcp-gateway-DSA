@@ -84,13 +84,11 @@ struct CageServer {
     pthread_t th_recv, th_insp, th_disp;
     bool      started;
 
-    pthread_mutex_t hold_lock;      /* guards stopping + cancelled[] */
+    pthread_mutex_t hold_lock;      /* guards stopping and held entries */
     pthread_cond_t  hold_cv;
     bool            stopping;
     bool            stopped;
-    uint64_t        cancelled[SERVER_CANCEL_RING];
-    unsigned        cancel_pos;
-    uint64_t        held_ids[QUEUE_CAPACITY + 8]; /* ids inside their hold window (guarded by hold_lock) */
+    struct { uint64_t id; bool cancelled; } held[QUEUE_CAPACITY + 8];
     size_t          held_n;
 
     pthread_mutex_t stats_lock;
@@ -599,22 +597,22 @@ static void drop_item(CageServer *s, QueueItem *it, PayloadStatus st, int code,
 static void held_add(CageServer *s, uint64_t id)
 {
     pthread_mutex_lock(&s->hold_lock);
-    if (s->held_n < sizeof(s->held_ids) / sizeof(s->held_ids[0]))
-        s->held_ids[s->held_n++] = id;
+    if (s->held_n < sizeof(s->held) / sizeof(s->held[0])) {
+        s->held[s->held_n].id = id;
+        s->held[s->held_n++].cancelled = false;
+    }
     pthread_mutex_unlock(&s->hold_lock);
 }
 
-static void held_remove(CageServer *s, uint64_t id)
+static void held_remove_locked(CageServer *s, uint64_t id)
 {
     size_t i;
-    pthread_mutex_lock(&s->hold_lock);
     for (i = 0; i < s->held_n; i++) {
-        if (s->held_ids[i] == id) {
-            s->held_ids[i] = s->held_ids[--s->held_n];
+        if (s->held[i].id == id) {
+            s->held[i] = s->held[--s->held_n];
             break;
         }
     }
-    pthread_mutex_unlock(&s->hold_lock);
 }
 
 static void inspect_item(CageServer *s, QueueItem *it)
@@ -692,6 +690,11 @@ static void inspect_item(CageServer *s, QueueItem *it)
     }
 
     if (!queue_requeue(s->release_q, it)) {
+        if (v.hold) {
+            pthread_mutex_lock(&s->hold_lock);
+            held_remove_locked(s, it->id);
+            pthread_mutex_unlock(&s->hold_lock);
+        }
         STAT_INC(s, dropped_shutdown);
         drop_item(s, it, STATUS_DROPPED_MALICIOUS, MCP_RPC_DENIED, TXT_SHUTDOWN, "shutdown", true);
     }
@@ -713,35 +716,31 @@ static void *inspector_main(void *arg)
 
 typedef enum { REL_OK, REL_CANCELLED, REL_SHUTDOWN } RelResult;
 
-static bool take_cancel_locked(CageServer *s, uint64_t id)
+static bool is_cancelled_locked(CageServer *s, uint64_t id)
 {
     size_t i;
-    for (i = 0; i < SERVER_CANCEL_RING; i++) {
-        if (s->cancelled[i] == id) {
-            s->cancelled[i] = 0;
-            return true;
-        }
-    }
+    for (i = 0; i < s->held_n; i++)
+        if (s->held[i].id == id)
+            return s->held[i].cancelled;
     return false;
 }
 
 bool server_cancel(CageServer *s, uint64_t item_id)
 {
     size_t i;
-    bool found = false;
     if (!s || item_id == 0)
         return false;
     pthread_mutex_lock(&s->hold_lock);
-    for (i = 0; i < s->held_n && !found; i++)
-        found = s->held_ids[i] == item_id;
-    if (!found) {                                 /* unknown, already released or already dropped */
-        pthread_mutex_unlock(&s->hold_lock);
-        return false;
+    for (i = 0; i < s->held_n; i++) {
+        if (s->held[i].id == item_id) {
+            s->held[i].cancelled = true;
+            pthread_cond_broadcast(&s->hold_cv);
+            break;
+        }
     }
-    s->cancelled[s->cancel_pos++ % SERVER_CANCEL_RING] = item_id;
-    pthread_cond_broadcast(&s->hold_cv);
+    bool found = i < s->held_n;
     pthread_mutex_unlock(&s->hold_lock);
-    return true;
+    return found;
 }
 
 /* Sleep on the monotonic clock until the item's deadline, waking early for
@@ -753,12 +752,13 @@ static RelResult wait_for_release(CageServer *s, const QueueItem *it)
     for (;;) {
         struct timespec now, abs;
         if (s->stopping)                          { r = REL_SHUTDOWN;  break; }
-        if (take_cancel_locked(s, it->id))        { r = REL_CANCELLED; break; }
+        if (is_cancelled_locked(s, it->id))        { r = REL_CANCELLED; break; }
         cage_now_monotonic(&now);
         if (cage_timespec_diff_ns(&it->target_release_time, &now) <= 0) { r = REL_OK; break; }
         to_cond_abstime(&it->target_release_time, &abs);
         pthread_cond_timedwait(&s->hold_cv, &s->hold_lock, &abs);
     }
+    held_remove_locked(s, it->id);
     pthread_mutex_unlock(&s->hold_lock);
     return r;
 }
@@ -773,8 +773,6 @@ static void *dispatcher_main(void *arg)
     while (queue_dequeue(s->release_q, it)) {
         bool held = cage_timespec_diff_ns(&it->target_release_time, &it->enqueue_time) > 0;
         RelResult r = wait_for_release(s, it);
-        if (held)
-            held_remove(s, it->id);               /* from here the command can no longer be revoked */
 
         if (r == REL_SHUTDOWN) {
             STAT_INC(s, dropped_shutdown);
