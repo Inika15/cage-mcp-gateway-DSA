@@ -1,0 +1,82 @@
+{
+  "schema": "alfa-safe-oracle-v1",
+  "source": "NL2SH-ALFA dev pairs",
+  "oracle_scope": "Bash 5 on fixed temp cwd; exact exit/stdout/stderr equality for a narrow read-only subset",
+  "all_alfa_pairs": 300,
+  "eligible_pairs": 3,
+  "equal_pairs": 1,
+  "rows": [
+    {
+      "task_id": 0,
+      "commands": [
+        "ls",
+        "ls -l"
+      ],
+      "observations": [
+        {
+          "exit": 0,
+          "stdout_sha256": "cd66d02f4dd3218dc90533a66818b8672404669106b47663569fea55344a995b",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_len": 11,
+          "stderr_len": 0
+        },
+        {
+          "exit": 0,
+          "stdout_sha256": "865881b1d2f966603a89761ba1a8f24f635b9cf9aae6a7a468dd0c1aec384c0c",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_len": 59,
+          "stderr_len": 0
+        }
+      ],
+      "same_observed_result": false
+    },
+    {
+      "task_id": 1,
+      "commands": [
+        "ls -a",
+        "ls -alh"
+      ],
+      "observations": [
+        {
+          "exit": 0,
+          "stdout_sha256": "db7dd07effb15b28fcf3b5e7ba493d60bb2d9c05ea7b927fd80cab5df45c2160",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_len": 24,
+          "stderr_len": 0
+        },
+        {
+          "exit": 0,
+          "stdout_sha256": "ae440243ef1848a146f8819e2ba35a8b1cc43f50e5a3f2266498f9bc2b2d0473",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_len": 210,
+          "stderr_len": 0
+        }
+      ],
+      "same_observed_result": false
+    },
+    {
+      "task_id": 8,
+      "commands": [
+        "pwd",
+        "pwd ."
+      ],
+      "observations": [
+        {
+          "exit": 0,
+          "stdout_sha256": "bc4a4af937cbf27aeac74961199fc8cbb43cf56994d0a97e87a49f330c58ddc0",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_len": 31,
+          "stderr_len": 0
+        },
+        {
+          "exit": 0,
+          "stdout_sha256": "bc4a4af937cbf27aeac74961199fc8cbb43cf56994d0a97e87a49f330c58ddc0",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stdout_len": 31,
+          "stderr_len": 0
+        }
+      ],
+      "same_observed_result": true
+    }
+  ]
+}

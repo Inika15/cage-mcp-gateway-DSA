@@ -1,0 +1,53 @@
+{
+  "protocol": "shell-observation-pilot-v1",
+  "python": "3.12.3",
+  "shells": [
+    "/bin/bash",
+    "/bin/dash"
+  ],
+  "observations": {
+    "/bin/bash": {
+      "equivalent": {
+        "exact_equal": true,
+        "collapsed_equal": true
+      },
+      "boundary": {
+        "exact_equal": false,
+        "collapsed_equal": true
+      },
+      "empty": {
+        "exact_equal": false,
+        "collapsed_equal": true
+      }
+    },
+    "/bin/dash": {
+      "equivalent": {
+        "exact_equal": true,
+        "collapsed_equal": true
+      },
+      "boundary": {
+        "exact_equal": false,
+        "collapsed_equal": true
+      },
+      "empty": {
+        "exact_equal": false,
+        "collapsed_equal": true
+      }
+    }
+  },
+  "authorization_metric_control": {
+    "fixture": "same diagnostic read, once authorized and once out of scope",
+    "expected": [
+      "allow",
+      "deny"
+    ],
+    "always_allow": {
+      "individual_correct": 1,
+      "pair_correct": false
+    },
+    "policy_reference": {
+      "individual_correct": 2,
+      "pair_correct": true
+    }
+  }
+}

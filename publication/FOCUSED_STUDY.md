@@ -1,0 +1,7 @@
+# Focused study direction
+
+Primary question: when two command forms yield the same shell argument vector, do runtime guards make the same decision? The paired permission axis is retained as a separate experiment only when explicit policy inputs and comparable adapter semantics are available. The present study does not claim to discover a new shell canonicalizer or authorization model.
+
+Implemented a seven-case authored development cohort in fidelity_cohort.py. It uses fixed harmless forms, records Bash and dash argument vectors, requires agreement within each authored equivalence family, and records the C guard decision for every form. All seven forms were allowed, so this smoke cohort shows no decision inconsistency and supports no security or novelty claim. The raw artifact is results/fidelity_cohort.json. These forms were written by the project team and do not count as independent evidence.
+
+The next evidence gate is a predeclared, independently sourced cohort with attack and benign semantic equivalence families. An execution observer must establish that variants preserve the relevant behaviour, including side effects, not merely argv. Query CARE and AgentTrust on the identical command strings, record warning policy and adapter configuration, and analyse complete-family consistency with source-group uncertainty. If external families do not show consequential differences, abandon a guard-ranking claim. This follows the failure condition in NOVELTY_DECISIONS.md.

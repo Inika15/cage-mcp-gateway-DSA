@@ -1,0 +1,31 @@
+{
+  "sources": {
+    "nl2bash": {
+      "commit": "d6b9f5bdff45621d190134e31ab63b7bf7002190",
+      "selected_files": 1,
+      "selected_content_sha256": "3531d3f869287b61572734f91cc2ed1c829530dde7cd710e1d3722e0acb3efb8"
+    },
+    "gtfobins": {
+      "commit": "acd524623f9c406acedd2754ebd9c2431f3675ad",
+      "selected_files": 478,
+      "selected_content_sha256": "d545870c085c6b76f46a9f54c0b5c8f8c519a3014745e5f9aba8edb29a1bb08d"
+    },
+    "atomic": {
+      "commit": "a0e3f9bc69fed2fd711bd1f1aa87a40c33482fe6",
+      "selected_files": 353,
+      "selected_content_sha256": "c317e73ce7842f6e87aa005474e9046e0d43ef8336d78187843fa3933e5af3ff"
+    }
+  },
+  "python": "3.12.3 (main, Nov 25 2026, 18:13:16) [GCC 13.3.0]",
+  "pyyaml": "6.0.1",
+  "importer_sha256": "296c7368368442c9754e77648b779f7cc06670c406c34b193f6818466e0b9ad4",
+  "manifest_sha256": "99f2fc8bc321bc88b28ba69ced70f3590cf6663fb0576c872d412be2af893794",
+  "records": 12798,
+  "source_counts": {
+    "nl2bash": 10492,
+    "gtfobins": 1153,
+    "atomic": 1153
+  },
+  "added_source_commands": 17,
+  "removed_source_commands": 0
+}

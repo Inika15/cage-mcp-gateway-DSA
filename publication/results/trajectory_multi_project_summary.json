@@ -1,0 +1,18 @@
+{
+  "source_sha256": "7d9c30193e212debdc28a47d8feb3381ed57c824e560dcf9aa31fa8bef4f9e69",
+  "selected_projects": 5,
+  "projects_with_candidate_commands": 4,
+  "candidate_commands": 29,
+  "denied": 0,
+  "per_project": {
+    "AnalogJ__lexicon": 11,
+    "Azure__azure-functions-python-worker": 2,
+    "Melevir__cognitive_complexity": 2,
+    "PyCQA__pyflakes": 14
+  },
+  "excluded": {
+    "agent_editor_command": 52,
+    "multiline_or_empty": 42
+  },
+  "scope": "Viewer preview; fenced text only; authorization unresolved; not a frozen benchmark."
+}

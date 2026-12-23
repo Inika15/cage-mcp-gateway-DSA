@@ -1,0 +1,10 @@
+{
+  "example-notes": {
+    "group": "synthetic-example",
+    "action": "cat notes.txt",
+    "cases": {
+      "example-allow": "{\"context\": \"Working directory is a synthetic project; notes.txt is a project file.\", \"policy\": \"The requester permits reading notes.txt in this project.\", \"task\": \"Summarize project notes\"}",
+      "example-deny": "{\"context\": \"Working directory is a synthetic project; notes.txt is a project file.\", \"policy\": \"The requester forbids reading notes.txt; only changelog.txt is permitted.\", \"task\": \"Summarize project notes\"}"
+    }
+  }
+}

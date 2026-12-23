@@ -1,0 +1,65 @@
+{
+  "python": "3.12.3",
+  "shells": {
+    "/usr/bin/bash": {
+      "quoted_space": {
+        "argv": [
+          "a b"
+        ],
+        "matches_expected": true
+      },
+      "empty_argument": {
+        "argv": [
+          "",
+          "a b"
+        ],
+        "matches_expected": true
+      },
+      "substitution": {
+        "argv": [
+          "x",
+          "y"
+        ],
+        "matches_expected": true
+      },
+      "escaped_space": {
+        "argv": [
+          "a b"
+        ],
+        "matches_expected": true
+      }
+    },
+    "/usr/bin/dash": {
+      "quoted_space": {
+        "argv": [
+          "a b"
+        ],
+        "matches_expected": true
+      },
+      "empty_argument": {
+        "argv": [
+          "",
+          "a b"
+        ],
+        "matches_expected": true
+      },
+      "substitution": {
+        "argv": [
+          "x",
+          "y"
+        ],
+        "matches_expected": true
+      },
+      "escaped_space": {
+        "argv": [
+          "a b"
+        ],
+        "matches_expected": true
+      }
+    }
+  },
+  "unsupported": {
+    "zsh": "not installed",
+    "pwsh": "not installed"
+  }
+}

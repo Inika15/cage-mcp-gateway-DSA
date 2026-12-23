@@ -1,0 +1,11 @@
+# Design attribution and scope
+
+The project keeps its focused measurement-study direction. Do not add techniques solely to create an appearance of novelty. Original implementation, methodological novelty, and a novel empirical finding are different claims.
+
+Existing concepts used with attribution: contrast-set evaluation, metamorphic testing, explicit authorization policies, execution observation, and grouped uncertainty estimates. See references/README.md and NOVELTY_DECISIONS.md. These concepts are not claimed as inventions. Upstream CARE and AgentTrust implementations remain external baselines under their original licenses; do not transplant their algorithms or code into THE_CAGE and claim originality.
+
+Current implementation decision: add a comparison-input audit. Record exactly which fields and values an adapter supplies, hash a deterministic representation, and flag unequal information before interpreting results. This follows from our observed API mismatch, not from copying baseline source. Matching input hashes cannot prove equivalent policy semantics or that the adapter actually transmitted the declared payload. Integration must bind the audit to actual adapter calls; until then this is a tested standalone component.
+
+No publication novelty is claimed for this audit utility. The candidate contribution remains an independently replicated finding about syntax consistency, permission sensitivity and uncertainty in command guards under transparent input conditions. A full prior-work assessment and independent study are still required.
+
+Integration update: run_context_baselines.py now computes manifests from the command and actual Action fields used in its native API calls and validates the input command hash. The synthetic Docker replay records those manifests in results/context_input_audit.json. Scope is explicit supplied command/description/tool/action-type fields, not complete serialized objects or all constructor defaults. The adapter source hash identifies its configuration. Different field sets indicate an interface difference, not automatically an unfair comparison: reviewers must assess which fields are decision-relevant. No generic prose-to-policy equivalence is asserted.

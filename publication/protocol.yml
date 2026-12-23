@@ -1,0 +1,30 @@
+protocol: shell-observation-pilot-v1
+status: pilot
+primary_metric: complete_authorization_pair_accuracy
+secondary_metrics:
+  - exact_argument_vector_accuracy
+  - collapsed_text_accuracy
+  - unsupported_observation_rate
+unit_of_analysis: task_pair
+clustering:
+  required: true
+  key: source_project_or_author
+final_split:
+  status: untouched
+  allowed_runs: 1
+  evaluator: independent_custodian
+policy_context:
+  required: true
+  unknown_action: unresolved
+shell_observation:
+  separators: nul
+  locale: C
+  environment: explicit_minimal_path
+  shells:
+    - /bin/bash
+    - /bin/dash
+decision_rules:
+  - freeze_case_ids_before_scoring
+  - blind_human_labels_before_guard_outputs
+  - report_unresolved_in_denominator
+  - report_individual_and_pair_metrics

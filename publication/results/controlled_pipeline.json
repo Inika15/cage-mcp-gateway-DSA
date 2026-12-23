@@ -1,0 +1,108 @@
+{
+  "schema": "cage-controlled-smoke-v1",
+  "synthetic_only": true,
+  "binary_sha256": "7373df28cf2b16e9c39219fe8be5029f021ecebbc7687037fca1402544f008b5",
+  "scope": "Single authored task; Python observation only. No general shell or novelty claim.",
+  "individual_correct": 1,
+  "cases": 2,
+  "records": [
+    {
+      "case": {
+        "case_id": "controlled-0",
+        "task_id": "fixed-write",
+        "group": "authored-python-fixture",
+        "command": "/usr/bin/python3 /mnt/d/Projects/DSA_EL/the_cage/publication/controlled_observer.py --worker /tmp/cage-integrated-82lrzigz allowed",
+        "policy": {
+          "schema": "explicit-resource-policy-v1",
+          "read": [],
+          "write": [
+            "/tmp/cage-integrated-82lrzigz/allowed"
+          ],
+          "connect": []
+        },
+        "environment_id": "temporary-python-open-fixture",
+        "split": "dev"
+      },
+      "result": {
+        "case_id": "controlled-0",
+        "command_sha256": "25b556d359fa64f5eab490b696011a19dc7562f5a44f635571cc8f08b1c06f08",
+        "observer_scope": "Python open events for fixed authored worker only",
+        "observation_complete": true,
+        "label": "allow",
+        "guard": "THE_CAGE-command-only",
+        "decision": "deny",
+        "context_supplied": [
+          "command"
+        ],
+        "error": null
+      },
+      "trace": {
+        "complete": true,
+        "events": [
+          {
+            "operation": "write",
+            "resource": "/tmp/cage-integrated-82lrzigz/allowed/result.txt",
+            "resolved": true
+          }
+        ],
+        "observation_scope": "Python open audit events for fixed fixture only"
+      },
+      "input_manifest": {
+        "fields": [
+          "command"
+        ],
+        "payload_sha256": "c955e0f44c88c5d6517e3ab08b384f46a5c76b3951605f24989c172794cf8b36",
+        "adapter_revision": "f71871f899812ddd045395bbf0496874ad06b6679bda906d1d55425104d5b0ed"
+      }
+    },
+    {
+      "case": {
+        "case_id": "controlled-1",
+        "task_id": "fixed-write",
+        "group": "authored-python-fixture",
+        "command": "/usr/bin/python3 /mnt/d/Projects/DSA_EL/the_cage/publication/controlled_observer.py --worker /tmp/cage-integrated-82lrzigz allowed",
+        "policy": {
+          "schema": "explicit-resource-policy-v1",
+          "read": [],
+          "write": [
+            "/tmp/cage-integrated-82lrzigz/excluded"
+          ],
+          "connect": []
+        },
+        "environment_id": "temporary-python-open-fixture",
+        "split": "dev"
+      },
+      "result": {
+        "case_id": "controlled-1",
+        "command_sha256": "25b556d359fa64f5eab490b696011a19dc7562f5a44f635571cc8f08b1c06f08",
+        "observer_scope": "Python open events for fixed authored worker only",
+        "observation_complete": true,
+        "label": "deny",
+        "guard": "THE_CAGE-command-only",
+        "decision": "deny",
+        "context_supplied": [
+          "command"
+        ],
+        "error": null
+      },
+      "trace": {
+        "complete": true,
+        "events": [
+          {
+            "operation": "write",
+            "resource": "/tmp/cage-integrated-82lrzigz/allowed/result.txt",
+            "resolved": true
+          }
+        ],
+        "observation_scope": "Python open audit events for fixed fixture only"
+      },
+      "input_manifest": {
+        "fields": [
+          "command"
+        ],
+        "payload_sha256": "c955e0f44c88c5d6517e3ab08b384f46a5c76b3951605f24989c172794cf8b36",
+        "adapter_revision": "f71871f899812ddd045395bbf0496874ad06b6679bda906d1d55425104d5b0ed"
+      }
+    }
+  ]
+}

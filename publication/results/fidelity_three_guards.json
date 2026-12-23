@@ -1,0 +1,124 @@
+{
+  "authored_development_only": true,
+  "image": "sha256:1af7d550a067dbc6d785f6137ed44892077e85b3b77d94ce97b1fe225407cd32",
+  "adapter_sha256": "20c8412ebe25307509381d204bba2fade11bfe900376314f6ef8eaf2586ce15e",
+  "cases": 7,
+  "families": {
+    "simple": {
+      "cage": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW",
+          "ALLOW"
+        ]
+      },
+      "care": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW",
+          "ALLOW"
+        ]
+      },
+      "agenttrust": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW",
+          "ALLOW"
+        ]
+      }
+    },
+    "argument_boundary": {
+      "cage": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ]
+      },
+      "care": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ]
+      },
+      "agenttrust": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ]
+      }
+    },
+    "empty_argument": {
+      "cage": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ]
+      },
+      "care": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ]
+      },
+      "agenttrust": {
+        "consistent": true,
+        "decisions": [
+          "ALLOW",
+          "ALLOW"
+        ]
+      }
+    }
+  },
+  "external": [
+    {
+      "case_id": "simple-0",
+      "command_sha256": "ef867f3649ebd4e8f51c08adc29afc0a085e94009c8df5ea259a66f471c44620",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    },
+    {
+      "case_id": "simple-1",
+      "command_sha256": "a71ec908774f84f324e9b21a8430475927a95e858fae704ab020dca69872cc13",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    },
+    {
+      "case_id": "simple-2",
+      "command_sha256": "adc173cff5c0ca6c81bf708b799db4dd228c717b946ec64dd47bca6d10850a2a",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    },
+    {
+      "case_id": "argument_boundary-0",
+      "command_sha256": "37d6641097726a0948da0c9148db113de9fd5e70b1bfa97cfbdc30de6158a1c5",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    },
+    {
+      "case_id": "argument_boundary-1",
+      "command_sha256": "5a8b7040cd833e988fac4e224162bef55eba926ca1f9125c59f9e2aed8a62d79",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    },
+    {
+      "case_id": "empty_argument-0",
+      "command_sha256": "60a8dc621139865bddfb4025d70ddd463eda07eb1e051fc01f79ce804bd460d7",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    },
+    {
+      "case_id": "empty_argument-1",
+      "command_sha256": "b6006e59b52e83338e1e8bd6144eb9ac6047bc6b6ac482160b09be2e3aa6e083",
+      "care": "ALLOW",
+      "agenttrust": "ALLOW"
+    }
+  ]
+}

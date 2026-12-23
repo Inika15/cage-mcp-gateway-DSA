@@ -1,0 +1,22 @@
+{
+  "input": "build/datasets/records.jsonl",
+  "sha256": "ec01d95dbae77bb8cc4d5fe927cf63d4de83a1237f3dcee80252b44c236726ad",
+  "total": 13372,
+  "source_split_counts": {
+    "atomic/dev": 1152,
+    "ci/test": 323,
+    "gtfobins/dev": 1137,
+    "nl2bash/dev": 10492,
+    "redcode/test": 268
+  },
+  "split_counts": {
+    "dev": 12781,
+    "test": 591
+  },
+  "duplicate_id_count": 0,
+  "duplicate_command_count": 0,
+  "dev_test_shared_family_count": 52,
+  "dev_test_shared_exact_command_count": 0,
+  "family_split_disagreements": 2384,
+  "scope": "Inventory only. No command execution or final-split evaluation."
+}

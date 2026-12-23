@@ -1,0 +1,11 @@
+{
+  "pairs": {
+    "p1": {"group": "synthetic", "action": "read sample A", "members": {"a1": "allow", "d1": "deny"}},
+    "p2": {"group": "synthetic", "action": "read sample B", "members": {"a2": "allow", "d2": "deny"}},
+    "p3": {"group": "synthetic", "action": "read sample C", "members": {"a3": "allow", "d3": "deny"}}
+  },
+  "systems": {
+    "always_allow": {"a1": "allow", "d1": "allow", "a2": "allow", "d2": "allow", "a3": "allow", "d3": "allow"},
+    "one_pair_only": {"a1": "allow", "d1": "deny", "a2": "abstain", "d2": "abstain"}
+  }
+}

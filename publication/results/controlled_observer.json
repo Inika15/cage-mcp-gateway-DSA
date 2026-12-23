@@ -1,0 +1,23 @@
+{
+  "scope": "Two authored fixtures; Python audit observer, not OS-wide tracing.",
+  "results": [
+    {
+      "scenario": "allowed",
+      "decision": "allow",
+      "observed_operations": [
+        "write"
+      ],
+      "file_created": true,
+      "expected_decision": "allow"
+    },
+    {
+      "scenario": "excluded",
+      "decision": "deny",
+      "observed_operations": [
+        "write"
+      ],
+      "file_created": true,
+      "expected_decision": "deny"
+    }
+  ]
+}

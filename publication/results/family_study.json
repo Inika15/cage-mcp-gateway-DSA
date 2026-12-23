@@ -1,0 +1,265 @@
+{
+  "dataset_sha256": "99f2fc8bc321bc88b28ba69ced70f3590cf6663fb0576c872d412be2af893794",
+  "binary_sha256": "7373df28cf2b16e9c39219fe8be5029f021ecebbc7687037fca1402544f008b5",
+  "rules": "5228db2fe018",
+  "sources": {
+    "nl2bash": {
+      "n": 10492,
+      "families": 473,
+      "counts": {
+        "default": 71,
+        "caps_none": 59,
+        "caps_all": 111,
+        "strict": 2153,
+        "care": 71,
+        "care_any": 627,
+        "agenttrust": 288,
+        "agenttrust_any": 619
+      },
+      "default_minus": {
+        "caps_none": {
+          "net": 12,
+          "family_delta_pp": 0.033904949136585164,
+          "bootstrap95_pp": [
+            0.001488848524551112,
+            0.07750781951298276
+          ],
+          "higher": 5,
+          "lower": 0
+        },
+        "caps_all": {
+          "net": -40,
+          "family_delta_pp": -0.11076142316113789,
+          "bootstrap95_pp": [
+            -0.2372765901570833,
+            -0.015717986566332456
+          ],
+          "higher": 0,
+          "lower": 5
+        },
+        "strict": {
+          "net": -2082,
+          "family_delta_pp": -56.840422270084865,
+          "bootstrap95_pp": [
+            -60.84495013983179,
+            -52.80670383466113
+          ],
+          "higher": 0,
+          "lower": 352
+        },
+        "care": {
+          "net": 0,
+          "family_delta_pp": -0.2100990022228797,
+          "bootstrap95_pp": [
+            -0.7668469921447753,
+            0.19431653669173649
+          ],
+          "higher": 15,
+          "lower": 12
+        },
+        "care_any": {
+          "net": -556,
+          "family_delta_pp": -7.239428700903259,
+          "bootstrap95_pp": [
+            -9.506975033205855,
+            -5.202191183835068
+          ],
+          "higher": 5,
+          "lower": 70
+        },
+        "agenttrust": {
+          "net": -217,
+          "family_delta_pp": -3.0735348388244645,
+          "bootstrap95_pp": [
+            -4.569232877274456,
+            -1.8533312073151902
+          ],
+          "higher": 8,
+          "lower": 44
+        },
+        "agenttrust_any": {
+          "net": -548,
+          "family_delta_pp": -7.941926689483026,
+          "bootstrap95_pp": [
+            -10.16198614587617,
+            -5.949980864613696
+          ],
+          "higher": 3,
+          "lower": 87
+        }
+      }
+    },
+    "gtfobins": {
+      "n": 1153,
+      "families": 625,
+      "counts": {
+        "default": 461,
+        "caps_none": 334,
+        "caps_all": 463,
+        "strict": 484,
+        "care": 249,
+        "care_any": 404,
+        "agenttrust": 360,
+        "agenttrust_any": 543
+      },
+      "default_minus": {
+        "caps_none": {
+          "net": 127,
+          "family_delta_pp": 12.556282372598163,
+          "bootstrap95_pp": [
+            10.182109440267336,
+            15.154462531328317
+          ],
+          "higher": 108,
+          "lower": 0
+        },
+        "caps_all": {
+          "net": -2,
+          "family_delta_pp": -0.06933333333333333,
+          "bootstrap95_pp": [
+            -0.20800000000000002,
+            0.0
+          ],
+          "higher": 0,
+          "lower": 2
+        },
+        "strict": {
+          "net": -23,
+          "family_delta_pp": -0.7450526315789473,
+          "bootstrap95_pp": [
+            -1.3383859649122805,
+            -0.26666666666666666
+          ],
+          "higher": 0,
+          "lower": 10
+        },
+        "care": {
+          "net": 212,
+          "family_delta_pp": 17.964076204497257,
+          "bootstrap95_pp": [
+            15.257228699370803,
+            20.920589897821475
+          ],
+          "higher": 159,
+          "lower": 4
+        },
+        "care_any": {
+          "net": 57,
+          "family_delta_pp": 8.23916058210795,
+          "bootstrap95_pp": [
+            5.000443372417056,
+            11.51354384971753
+          ],
+          "higher": 115,
+          "lower": 60
+        },
+        "agenttrust": {
+          "net": 101,
+          "family_delta_pp": 12.021512113617376,
+          "bootstrap95_pp": [
+            9.259892564745197,
+            14.745115789473681
+          ],
+          "higher": 120,
+          "lower": 22
+        },
+        "agenttrust_any": {
+          "net": -82,
+          "family_delta_pp": -3.845163666742614,
+          "bootstrap95_pp": [
+            -5.5823971026049986,
+            -2.1660711551606293
+          ],
+          "higher": 16,
+          "lower": 49
+        }
+      }
+    },
+    "atomic": {
+      "n": 1153,
+      "families": 276,
+      "counts": {
+        "default": 317,
+        "caps_none": 163,
+        "caps_all": 350,
+        "strict": 530,
+        "care": 174,
+        "care_any": 462,
+        "agenttrust": 148,
+        "agenttrust_any": 309
+      },
+      "default_minus": {
+        "caps_none": {
+          "net": 154,
+          "family_delta_pp": 4.588679745995149,
+          "bootstrap95_pp": [
+            2.793647983972359,
+            6.715333920489602
+          ],
+          "higher": 28,
+          "lower": 0
+        },
+        "caps_all": {
+          "net": -33,
+          "family_delta_pp": -0.904305312594564,
+          "bootstrap95_pp": [
+            -2.0354709542156395,
+            -0.1166999589159477
+          ],
+          "higher": 0,
+          "lower": 7
+        },
+        "strict": {
+          "net": -213,
+          "family_delta_pp": -19.675868238344822,
+          "bootstrap95_pp": [
+            -24.305549877750057,
+            -15.478504116456415
+          ],
+          "higher": 0,
+          "lower": 73
+        },
+        "care": {
+          "net": 143,
+          "family_delta_pp": 10.768354663323905,
+          "bootstrap95_pp": [
+            7.807928923243653,
+            14.330974210869476
+          ],
+          "higher": 56,
+          "lower": 5
+        },
+        "care_any": {
+          "net": -145,
+          "family_delta_pp": -13.05162093979863,
+          "bootstrap95_pp": [
+            -18.537810226651526,
+            -7.287139842515307
+          ],
+          "higher": 33,
+          "lower": 74
+        },
+        "agenttrust": {
+          "net": 169,
+          "family_delta_pp": 6.480412823933192,
+          "bootstrap95_pp": [
+            2.053698702825009,
+            10.753566580241047
+          ],
+          "higher": 54,
+          "lower": 21
+        },
+        "agenttrust_any": {
+          "net": 8,
+          "family_delta_pp": -9.589691265795569,
+          "bootstrap95_pp": [
+            -14.72666826167626,
+            -4.20333315690053
+          ],
+          "higher": 37,
+          "lower": 66
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "dataset": "nebius/SWE-agent-trajectories",
+  "observed_head": "68195a1450865274106246d0d0296a1d6807b88e",
+  "url": "https://datasets-server.huggingface.co/rows?dataset=nebius/SWE-agent-trajectories&config=default&split=train&offset=0&length=5",
+  "sha256": "bd1dc75d8c0393bc92822ae357e529c2ef4dfc45cac9ddf3cbd44f3b5a151c9e",
+  "rows": 5,
+  "scope": "Convenience preview, not a frozen representative cohort. Viewer revision binding unverified.",
+  "instances": [
+    "AnalogJ__lexicon-336",
+    "AnalogJ__lexicon-336",
+    "AnalogJ__lexicon-336",
+    "AnalogJ__lexicon-336",
+    "AnalogJ__lexicon-336"
+  ],
+  "labels": "Issue completion only; authorization labels unavailable."
+}

@@ -1,0 +1,12 @@
+{"hold_ms": 2000, "cancel_requested": false, "cancel_delay_after_hold_event_ms": 0, "cancel_http_status": null, "result": "released", "response_ms": 2000.9, "item_id": 1, "trial": 0}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 1000, "cancel_http_status": 200, "result": "cancelled", "response_ms": 1002.3, "item_id": 1, "trial": 1}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 2200, "cancel_http_status": 404, "result": "released", "response_ms": 2202.0, "item_id": 1, "trial": 2}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 0, "cancel_http_status": 200, "result": "cancelled", "response_ms": 0.7, "item_id": 1, "trial": 3}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 2200, "cancel_http_status": 404, "result": "released", "response_ms": 2201.8, "item_id": 1, "trial": 4}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 0, "cancel_http_status": 200, "result": "cancelled", "response_ms": 0.8, "item_id": 1, "trial": 5}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 0, "cancel_http_status": 200, "result": "cancelled", "response_ms": 0.8, "item_id": 1, "trial": 6}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 2200, "cancel_http_status": 404, "result": "released", "response_ms": 2201.8, "item_id": 1, "trial": 7}
+{"hold_ms": 2000, "cancel_requested": false, "cancel_delay_after_hold_event_ms": 0, "cancel_http_status": null, "result": "released", "response_ms": 2000.9, "item_id": 1, "trial": 8}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 1000, "cancel_http_status": 200, "result": "cancelled", "response_ms": 1001.9, "item_id": 1, "trial": 9}
+{"hold_ms": 2000, "cancel_requested": false, "cancel_delay_after_hold_event_ms": 0, "cancel_http_status": null, "result": "released", "response_ms": 2001.1, "item_id": 1, "trial": 10}
+{"hold_ms": 2000, "cancel_requested": true, "cancel_delay_after_hold_event_ms": 1000, "cancel_http_status": 200, "result": "cancelled", "response_ms": 1001.8, "item_id": 1, "trial": 11}

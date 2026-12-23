@@ -1,0 +1,15 @@
+{
+  "schema": "cage-controlled-study-v1",
+  "status": "implementation",
+  "claim_status": "unproven",
+  "primary_question": "How do command guard decisions agree with explicit resource permissions under independently observed controlled execution?",
+  "unit": "task_policy_pair",
+  "operations": ["read", "write", "connect"],
+  "label_values": ["allow", "deny", "unresolved"],
+  "required_case_fields": ["case_id", "task_id", "group", "command", "policy", "environment_id"],
+  "required_result_fields": ["case_id", "command_sha256", "observer_scope", "observation_complete", "label", "guard", "decision", "context_supplied", "error"],
+  "unsupported_observation": "unresolved",
+  "baseline_context_rule": "Record actual supplied context; do not assume equivalent native policy support.",
+  "final_split_allowed": false,
+  "freeze_required_before_independent_evaluation": true
+}
