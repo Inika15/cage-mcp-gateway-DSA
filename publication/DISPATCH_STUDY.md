@@ -123,3 +123,22 @@ scoring tests. The new tests exercise missing observer lifecycle, incomplete
 observation, positive violation evidence, altered wire identity, duplicates,
 unexpected responses, early delivery, and inert-fixture behavior. No C sources,
 rules, policy thresholds or reserved evaluation inputs were changed.
+
+## Mixed burst follow-up
+
+One WSL run sent 12 requests in one write to one stdio session, alternating six
+inspected calls with six pass-through calls, starting with an inspected call.
+The child recorded each request exactly once in submission order. All wire hashes
+and response timestamps matched. From burst submission, the first receipt took
+2000.570 ms and the last took 2002.438 ms. Pass-through receipt times ranged
+from 2001.389 to 2002.438 ms. The shared FIFO preserved order and made the
+pass-through calls wait behind the first held call. This single burst measures
+queue behavior at one load level. Concurrent cancellation remains open.
+
+Reproduce with `python3 -B publication/burst_study.py build/mixed_burst.json`
+after building the gateway. Use a fresh output path. See the
+[recorded receipts and replies](results/mixed_burst_dev.json).
+
+On this WSL run, the full make tsan target exited 0 across all ten C suites,
+including the eight-client concurrency test. ThreadSanitizer reported no races
+in these executions. The earlier audit records a separate runtime startup failure.

@@ -31,3 +31,7 @@ Publication unit tests now pass 43/43. The core C detector was unchanged.
 | Final evaluation | Reserved cohort untouched | Freeze eligibility, code, data, policy, metrics and analysis before its single run |
 
 No publication superiority or novelty claim is established. Passing tooling tests is not a substitute for study evidence. Reviewer independence cannot be supplied by fabricated identities or repeated model-generated reviews.
+
+The mixed burst follow-up observed all 12 requests delivered in order, including
+six pass-through calls delayed behind held work. The full ThreadSanitizer C suite
+passed on WSL. See [dispatch measurements](DISPATCH_STUDY.md#mixed-burst-follow-up).

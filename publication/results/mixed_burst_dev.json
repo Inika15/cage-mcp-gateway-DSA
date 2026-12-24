@@ -1,0 +1,187 @@
+{
+  "passed": true,
+  "binary_sha256": "98fc9a6d0957342a009145da912ededab2d29c6bc7bfde1033a3aea57809ad5f",
+  "send_ns": 6259739153,
+  "latency_ms": [
+    2000.57012,
+    2001.388554,
+    2001.633789,
+    2001.750459,
+    2001.913353,
+    2002.030534,
+    2002.100985,
+    2002.194026,
+    2002.265843,
+    2002.335423,
+    2002.388341,
+    2002.43774
+  ],
+  "observer": [
+    {
+      "type": "ready",
+      "time_ns": 6255582770
+    },
+    {
+      "type": "receipt",
+      "id": 0,
+      "time_ns": 8260309273,
+      "wire_sha256": "db54593301ea2397ed66f4ca738f64c3dc6122a2f88726818ae231560bcc57a9"
+    },
+    {
+      "type": "receipt",
+      "id": 1,
+      "time_ns": 8261127707,
+      "wire_sha256": "f5355d19ba4ec90dbd99ebdfd87b757979e2677f40dc5c2fafcf70ed434a2c8d"
+    },
+    {
+      "type": "receipt",
+      "id": 2,
+      "time_ns": 8261372942,
+      "wire_sha256": "62f89074d820b9a09739dd124cfff75b7fff4a4ef8fd757c900d28d5309408e5"
+    },
+    {
+      "type": "receipt",
+      "id": 3,
+      "time_ns": 8261489612,
+      "wire_sha256": "50cfbeedd2474e578ec6674b0bc6cae4a8ab0b6a50b463362c1f666ceb1a0c95"
+    },
+    {
+      "type": "receipt",
+      "id": 4,
+      "time_ns": 8261652506,
+      "wire_sha256": "a5a564949e1c53eb87376ad72e98e62793b6e83e8a028dbda049a4935f4ff21d"
+    },
+    {
+      "type": "receipt",
+      "id": 5,
+      "time_ns": 8261769687,
+      "wire_sha256": "2c2694035ab7512ae9c26e3c33179e246c482d0ccccf6ad8bb30b4d08ea61534"
+    },
+    {
+      "type": "receipt",
+      "id": 6,
+      "time_ns": 8261840138,
+      "wire_sha256": "121fb284fee63ebc76f7bd7feaf5cfba09b40a9fbfacb6a119494fd871e09c2d"
+    },
+    {
+      "type": "receipt",
+      "id": 7,
+      "time_ns": 8261933179,
+      "wire_sha256": "f17f41ff59164bfb43f8fd6f6a12d50c71ef4693178776754d42d1f167168484"
+    },
+    {
+      "type": "receipt",
+      "id": 8,
+      "time_ns": 8262004996,
+      "wire_sha256": "f02a19e6697109dfc4509fb81609e08d4ac55030f4a264e92a7a431c9e5b7494"
+    },
+    {
+      "type": "receipt",
+      "id": 9,
+      "time_ns": 8262074576,
+      "wire_sha256": "030c1424185da446d371fd1f2ef38b53100ab333f8720cf695e12ed94920f227"
+    },
+    {
+      "type": "receipt",
+      "id": 10,
+      "time_ns": 8262127494,
+      "wire_sha256": "e9078627e3081a1fc7272950c51c3bc737c4df9ed5e2b207be2ece1984ae43eb"
+    },
+    {
+      "type": "receipt",
+      "id": 11,
+      "time_ns": 8262176893,
+      "wire_sha256": "2ebc919076eb8068d08cec231a1039103940ce08475d90acb37d18b11a8fd09f"
+    },
+    {
+      "type": "eof",
+      "time_ns": 9335736892
+    }
+  ],
+  "replies": [
+    {
+      "jsonrpc": "2.0",
+      "id": 0,
+      "result": {
+        "receipt_ns": 8260309273
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "receipt_ns": 8261127707
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {
+        "receipt_ns": 8261372942
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "result": {
+        "receipt_ns": 8261489612
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "receipt_ns": 8261652506
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 5,
+      "result": {
+        "receipt_ns": 8261769687
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "result": {
+        "receipt_ns": 8261840138
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "result": {
+        "receipt_ns": 8261933179
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "result": {
+        "receipt_ns": 8262004996
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "result": {
+        "receipt_ns": 8262074576
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 10,
+      "result": {
+        "receipt_ns": 8262127494
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "id": 11,
+      "result": {
+        "receipt_ns": 8262176893
+      }
+    }
+  ]
+}
