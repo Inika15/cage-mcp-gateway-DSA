@@ -4,7 +4,16 @@ The [controlled write pilot](WRITE_STUDY.md) now covers three adapted ALFA tasks
 
 The [clean development comparison](FAMILY_STUDY.md) supersedes the 12,781-row stage probe for development counts. All three systems were rerun on 12,798 identified inputs. Independent replication remains open.
 
-Updated 2026-12-23. This checklist is the current status; VALIDATION_PROGRESS.md preserves the historical sequence, including superseded designs.
+Updated 2026-12-24. This checklist is the current status; VALIDATION_PROGRESS.md preserves the historical sequence, including superseded designs.
+
+Research work continues on `research/observed-dispatch-study`; see the
+[branch milestones](RESEARCH_BRANCH.md). The first
+[observed dispatch pilot](DISPATCH_STUDY.md) completed 24 trials at the actual
+2,000 ms hold: all nine acknowledged cancellations had zero child receipts;
+all 15 expected deliveries had one exact-wire receipt. No unresolved trials or
+early deliveries were recorded. This is single-request, inert-child engineering
+evidence, not independent replication, shell safety or human-response evidence.
+Publication unit tests now pass 43/43. The core C detector was unchanged.
 
 | Planned work | Current evidence | Remaining acceptance condition |
 |---|---|---|
@@ -16,7 +25,7 @@ Updated 2026-12-23. This checklist is the current status; VALIDATION_PROGRESS.md
 | Shell observation | Bash/dash matrix, seven authored equivalent command forms, and a restricted ALFA oracle: 3/300 eligible task pairs, 1 with identical observed output | Larger independent semantic-equivalence families and side-effect observations |
 | Stage analysis | Four C configurations on 12,781 development commands | Individual-stage and session ablations on independent cases |
 | Session evaluation | Historical synthetic sessions | Real or independently authored trajectories |
-| Quarantine | 12 controlled trials at the actual 2,000 ms hold; early, midway and late cancel conditions | Independent side-effect observation, boundary/load trials and operator response study |
+| Quarantine | Historical 12-trial echo probe plus 24 new default-hold trials with separate child receipt logs, boundary conditions and direct/pass-through controls | Concurrent/load trials, independent replication, side-effect observation and operator response study |
 | Statistics | Pair scorer and group bootstrap implementation | Apply to enough independent groups under frozen protocol |
 | Novelty | Candidate hypothesis and reference index | Verified prior-work comparison and replicated empirical finding |
 | Final evaluation | Reserved cohort untouched | Freeze eligibility, code, data, policy, metrics and analysis before its single run |

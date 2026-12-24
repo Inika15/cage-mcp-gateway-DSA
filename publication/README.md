@@ -1,6 +1,10 @@
 # Publication development
 
-The active implementation sequence is [NEXT_PLAN.md](NEXT_PLAN.md), with the machine-readable scope in `study_contract.json`. Complete its integrated controlled-task pipeline before expanding to secondary experiments.
+The primary authorization-study sequence is [NEXT_PLAN.md](NEXT_PLAN.md), with
+the machine-readable scope in `study_contract.json`. The research branch's
+[milestones](RESEARCH_BRANCH.md) also schedule a bounded dispatch measurement
+repair: the old echo probe does not independently establish downstream receipt.
+This engineering prerequisite does not establish completion of the primary study.
 
 Start with [current status](STATUS.md) for completed work and remaining acceptance conditions. [VALIDATION_PROGRESS.md](VALIDATION_PROGRESS.md) is a historical log, not the authoritative current checklist.
 

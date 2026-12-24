@@ -1,5 +1,13 @@
 # THE_CAGE publication and engineering audit
 
+Historical assessment of revision `a567df7`. The subsequent `7dbd92a` commit
+changed cancellation bookkeeping: the current dispatcher decides release and
+removes the held entry under the same mutex used by cancellation. The cancellation
+finding below describes the audited revision, not a newly reproduced defect.
+See [current status](publication/STATUS.md) and the
+[observed dispatch study](publication/DISPATCH_STUDY.md) for follow-up validation.
+Other historical measurements retain their original scope and limitations.
+
 ## 1. Verdict in 10 lines
 
 1. **Reject as a detector paper in its present form.**
