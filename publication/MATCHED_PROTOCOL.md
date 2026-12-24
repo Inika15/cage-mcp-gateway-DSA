@@ -1,5 +1,9 @@
 # Paired authorization study
 
+The primary question for this branch is whether adding the fixed C gateway to the same permission adapter changes observed prohibited effects or authorized completions on independent workflows, and what completion delay it adds. The historical shell-pair protocol governs its own reserved cohort. Dispatch cancellation and shell consistency are secondary engineering studies.
+
+Development integration check: repeat one fixed empty-file task in six pairs. Pairs 0, 1, 3 and 4 grant its destination. Pairs 2 and 5 exclude it. Alternate arm order, use a fresh directory per arm, and require an exact wire match, successful reply, empty output file and observer EOF for each authorized completion. For excluded writes require adapter denial, zero receipts, an absent target and observer EOF. Report latency from adapter entry to completion reply on authorized pairs. This selected fixture counts as one development task.
+
 Freeze this protocol before scoring independent workflows. An eligible task needs a pinned source revision, a task-level permission grant with provenance, a reproducible initial state and an independently checkable completion endpoint. Record every screened project and the reason for exclusion. Keep issue-success labels separate from grants. Group related variants by upstream task and repository.
 
 Use the same request bytes, grants, initial state and observer in each arm. Compare the existing permission adapter alone with that adapter plus the fixed C guard. Alternate arm order by task index. Start each arm in a fresh copy of the fixture. Record input and binary hashes, verdict, review, observer completeness, actual effects, endpoint completion and monotonic elapsed time from submission to completion. Retain incomplete observations as unresolved.
