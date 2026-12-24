@@ -2,6 +2,12 @@
 
 Autonomous-AI execution gatekeeper and low-latency quarantine proxy, in pure C99 (POSIX threads, no third-party libraries).
 
+Current engineering and research status: [publication/STATUS.md](publication/STATUS.md).
+The tables below include historical measurements; they are not a current-build
+certification or evidence of general deployment safety. The current rules load
+268 patterns. The research branch starts with an independently logged
+[dispatch study](publication/DISPATCH_STUDY.md); publication claims remain unproven.
+
 THE_CAGE sits between an AI agent and the tools it can call over MCP (JSON-RPC 2.0). Every shell or SQL tool call is parsed strictly, de-obfuscated, matched against signatures (and optionally an allowlist), correlated with the session's earlier calls, and then **held for 2000 ms** before it is released. A human can revoke a held command, or release a quarantined session, from a loopback dashboard. Nothing is ever released early.
 
 ## Architecture
@@ -24,7 +30,7 @@ THE_CAGE sits between an AI agent and the tools it can call over MCP (JSON-RPC 2
 
 | # | Stage | What it does | Source |
 |---|-------|--------------|--------|
-| 1 | **Frame and parse** | Newline framing, strict RFC 8259 zero-copy parse; duplicate or escaped keys, bad UTF-8, lone surrogates, oversize and batches are rejected (fail closed). Only tools classed as shell or SQL are inspected; the tool-name table is configurable. | `mcp_parser.c` |
+| 1 | **Frame and parse** | Newline framing, strict RFC 8259 zero-copy parse; duplicate or escaped keys, bad UTF-8, lone surrogates and oversize input are rejected. The server vets batch members together and rejects a batch if any member fails inspection. Only tools classed as shell or SQL are inspected; the tool-name table is configurable. | `mcp_parser.c`, `server.c` |
 | 2 | **Session gate** | Per-session rate limit (15 calls/s), and an immediate refusal for a quarantined session. | `hash_table.c` |
 | 3 | **Canonicalize** | In place, no allocation: strips quotes and escapes, `$IFS`, ANSI-C `$'..'`, empty expansions, `bash -c` / `eval` / `sudo` wrappers, collapses paths. | `canonicalizer.c` |
 | 4 | **Detect** | Aho-Corasick DFA over the rule files (`rules/*.txt`) and a Q16.16 fixed-point Shannon-entropy scan for encoded payloads. In `allowlist` / `hybrid` mode every command segment must also match an approved prefix. | `aho_corasick.c`, `entropy.c`, `allowlist.c` |
