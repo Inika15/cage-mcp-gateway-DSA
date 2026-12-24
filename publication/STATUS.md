@@ -1,5 +1,7 @@
 # Current methodology status
 
+The [pilot report](PILOT_REPORT.md) consolidates the literature comparison, scope and measured results. A paired live empty-file fixture passed in twelve arm runs. The fixed C gateway added 2000.7–2007.6 ms across four authorized pairs at a 2000 ms hold. The [matched protocol](MATCHED_PROTOCOL.md) defines the branch's primary question.
+
 The [controlled write pilot](WRITE_STUDY.md) now covers three adapted ALFA tasks, two forms and two permissions each. The context-only control ties the combined guard. There is no demonstrated incremental C benefit on this pilot.
 
 The [clean development comparison](FAMILY_STUDY.md) supersedes the 12,781-row stage probe for development counts. All three systems were rerun on 12,798 identified inputs. Independent replication remains open.
@@ -25,7 +27,7 @@ Publication unit tests now pass 43/43. The core C detector was unchanged.
 | Shell observation | Bash/dash matrix, seven authored equivalent command forms, and a restricted ALFA oracle: 3/300 eligible task pairs, 1 with identical observed output | Larger independent semantic-equivalence families and side-effect observations |
 | Stage analysis | Four C configurations on 12,781 development commands | Individual-stage and session ablations on independent cases |
 | Session evaluation | Historical synthetic sessions | Real or independently authored trajectories |
-| Quarantine | Historical 12-trial echo probe plus 24 new default-hold trials with separate child receipt logs, boundary conditions and direct/pass-through controls | Concurrent/load trials, independent replication, side-effect observation and operator response study |
+| Quarantine | 24 single-request trials, one FIFO burst and three mixed bursts with acknowledged head cancellation | Interior cancellations, independent replication and operator response study |
 | Statistics | Pair scorer and group bootstrap implementation | Apply to enough independent groups under frozen protocol |
 | Novelty | Candidate hypothesis and reference index | Verified prior-work comparison and replicated empirical finding |
 | Final evaluation | Reserved cohort untouched | Freeze eligibility, code, data, policy, metrics and analysis before its single run |
