@@ -142,3 +142,11 @@ after building the gateway. Use a fresh output path. See the
 On this WSL run, the full make tsan target exited 0 across all ten C suites,
 including the eight-client concurrency test. ThreadSanitizer reported no races
 in these executions. The earlier audit records a separate runtime startup failure.
+# Cancellation with a mixed queue
+
+At harness revision `8a8af9c`, three fresh sessions each received twelve alternating held and pass-through requests in one write. Cancellation targeted the first hold event at scheduled delays of 0, 500 and 1000 ms after observing it. The configured hold was 2000 ms.
+
+All three cancellation requests returned HTTP 200. Each target received an error response and had zero downstream receipts. All 33 remaining requests arrived once in submission order within their session, with the original wire hash and a matching timestamp in the gateway reply. Each recorder reached EOF. The evidence covers head cancellation on these three schedules. Interior queue positions and release-boundary contention under load remain unmeasured.
+
+Reproduce on Linux or WSL from the repository root with `python3 publication/cancel_burst.py /tmp/new-cancel-burst.jsonl` using a fresh output path and the built gateway. The [raw observations](results/cancel_burst_dev.jsonl) include the binary digest, gateway responses and recorder timestamps.
+
