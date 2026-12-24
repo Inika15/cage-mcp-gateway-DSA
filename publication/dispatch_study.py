@@ -66,7 +66,30 @@ def assess(row):
     return 'delivered'
 
 
-def trial(binary, hold_ms, condition, delay_ms=None):
+def assess_burst(row):
+    receipts = [r for r in row['observer_records'] if r['type'] == 'receipt']
+    if row['cancel_status'] == 200 and any(r['id'] == 1 for r in receipts):
+        return 'acknowledged_cancel_delivered'
+    if (row['error'] or not row['observation_complete'] or row['cancel_status'] != 200
+            or not row['observer_records'] or row['observer_records'][0]['type'] != 'ready'
+            or row['observer_records'][-1]['type'] != 'eof'):
+        return 'unresolved'
+    expected = list(range(2, len(row['request_hashes']) + 1))
+    replies = [r['message'] for r in row['responses']]
+    if sorted(r['id'] for r in replies) != [1, *expected]:
+        return 'unexpected_responses'
+    answers = {r['id']: r for r in replies}
+    if 'error' not in answers[1] or [r['id'] for r in receipts] != expected:
+        return 'unexpected_delivery_or_response'
+    for receipt in receipts:
+        i = receipt['id']
+        if (receipt['wire_sha256'] != row['request_hashes'][i - 1]
+                or answers[i].get('result', {}).get('receipt_ns') != receipt['time_ns']):
+            return 'unmatched_receipt'
+    return 'burst_verified'
+
+
+def trial(binary, hold_ms, condition, delay_ms=None, burst=False):
     row = {'condition': condition, 'hold_ms': hold_ms, 'cancel_delay_ms': delay_ms,
            'cancel_status': None, 'responses': [], 'observer_records': [],
            'observation_complete': False, 'error': None}
@@ -83,6 +106,14 @@ def trial(binary, hold_ms, condition, delay_ms=None):
             'arguments': {'command': 'echo cage-observed-dispatch'}}}
         wire = (json.dumps(message) + '\n').encode()
         row['wire_sha256'] = hashlib.sha256(wire).hexdigest()
+        if burst:
+            wires = [wire]
+            for i in range(2, 13):
+                message['id'] = i
+                message['params']['name'] = 'execute_command' if i % 2 else 'fixture_passthrough'
+                wires.append((json.dumps(message) + '\n').encode())
+            row['request_hashes'] = [hashlib.sha256(w).hexdigest() for w in wires]
+            wire = b''.join(wires)
         with tempfile.TemporaryFile() as errors:
             try:
                 process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE,
@@ -155,7 +186,7 @@ def trial(binary, hold_ms, condition, delay_ms=None):
                           time.monotonic() + .25)
                 time.sleep(max(0, end - time.monotonic()))
                 deadline = time.monotonic() + 3
-                while not row['responses'] and time.monotonic() < deadline:
+                while len(row['responses']) < (12 if burst else 1) and time.monotonic() < deadline:
                     time.sleep(.01)
                 row['observation_end_ns'] = time.monotonic_ns()
             except Exception as exc:
@@ -189,7 +220,7 @@ def trial(binary, hold_ms, condition, delay_ms=None):
             row['observer_records'] = records(log)
         except (ValueError, OSError) as exc:
             row['error'] = f'Observer log unreadable: {exc}'
-        row['outcome'] = assess(row)
+        row['outcome'] = assess_burst(row) if burst else assess(row)
         receipts = [r for r in row['observer_records'] if r['type'] == 'receipt']
         if receipts and 'sent_ns' in row:
             row['receipt_latency_ms'] = (receipts[0]['time_ns'] - row['sent_ns']) / 1e6
